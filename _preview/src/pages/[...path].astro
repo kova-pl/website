@@ -1,19 +1,23 @@
 ---
+import Arrow from "../Arrow.astro"
 import CodeBlock from "../CodeBlock.astro"
+import {chapters,book,library} from '../book'
 import Diagram from '../Diagram.astro'
 import '../theme.css'
 export function getStaticPaths(){
- return ['', 'docs','docs/tour','std','std/text','std/text/starts-with','blog','blog/contracts','blog/builds'].flatMap(page=>[false,true].map(zh=>({params:{path:[zh?'zh-cn':'',page].filter(Boolean).join('/')||undefined},props:{zh,page}})))
+ const previews=['', 'docs','docs/tour','std','std/text','std/text/starts-with','blog','blog/contracts','blog/builds'].flatMap(page=>[false,true].map(zh=>({params:{path:[zh?'zh-cn':'',page].filter(Boolean).join('/')||undefined},props:{zh,page}})))
+ return [...previews.filter(p=>p.params.path!=='zh-cn/std/text'),...chapters.map(c=>({params:{path:'zh-cn/'+c.path},props:{zh:true,page:c.path}}))]
 }
 const {zh,page}=Astro.props
 import Header from '../Header.astro'
 import {data} from '../data'
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
 const {tr,url,git,docs,nav,tour,index,posts,search}=data(zh)
-const title=index.find(i=>i[0]===page)![1]
+const chapter=chapters.find(c=>zh&&c.path===page)
+const Content=chapter?.source.Content
+const title=chapter?.title||index.find(i=>i[0]===page)![1]
 const hello='package hello_kova\n\n@io\npub fn main() -> i64 {\n    println("Hello, Kova!")\n    return 0\n}'
 const example='import std.text.{starts_with}\n\nlet ok = starts_with("Kova", "Ko")'
-const modules=[['text','08-text','UTF-8 strings and prefix matching','UTF-8 字符串与前缀匹配'],['alloc','01-alloc','Byte allocators','字节分配器'],['bytes','03-bytes','Buffers and binary protocols','缓冲区与二进制协议'],['collections','04-collections','Containers and ownership','容器与所有权'],['iter','05-iter','Sequential and parallel iteration','串行和并行迭代'],['mem','02-mem','Memory managers and shared blocks','内存管理器与共享块']]
 const goals=[
 ['Agent-first','Give agents enough information to reason about a change locally.','让 Agent 用局部信息判断改动的影响。'],
 ['Verifiable','Check more assumptions before the program runs.','在运行前检查更多假设。'],
@@ -25,25 +29,35 @@ const post=posts.find(p=>page==='blog/'+p[0])
 const std=page.startsWith('std')
 const code=std?(page.endsWith('starts-with')?'fn starts_with(s: String, prefix: String) -> bool':example):hello
 const headings=page==='docs'?[['start',tr('Where to start','从哪里开始')],['book',tr('The Kova Book','Kova 语言程序设计')]]:page==='docs/tour'?[['entry',tr('The entry point','程序入口')],['result',tr('Output','输出')]]:page==='std'?[['packages',tr('Modules','模块')]]:[['api',page==='std/text'?tr('Functions','函数'):tr('Example','示例')],['reference',tr('Reference','参考资料')]]
-const sidebar=[{label:std?'Standard Library':'Kova Book',items:index.filter(([path])=>path.startsWith(std?'std':'docs')).map(([path,label])=>({label,link:url(path,false).slice('/preview'.length)}))},{label:tr('Full book (中文)','全部章节'),link:docs}]
+const sidebar=zh?[
+ {label:std?'标准库索引':'文档首页',link:std?'/std/':'/docs/'},
+ ...(!std?[{label:'快速上手',link:'/docs/tour/'}]:[]),
+ ...(std?[{label:'标准库',items:library}]:book).map(section=>({
+   label:section.label,items:section.items.map(c=>({label:c.label,link:'/'+c.path+'/'}))
+ }))
+]:[{label:std?'Standard Library':'Kova Book',items:index.filter(([path])=>path.startsWith(std?'std':'docs')).map(([path,label])=>({label,link:'/'+path+'/'}))},{label:'Full reference (中文)',link:'https://kova-lang.org'+url(std?'std':'docs',true)}]
 ---
-{std||page.startsWith('docs')?<StarlightPage {sidebar} headings={headings.map(([slug,text])=>({slug,text,depth:2}))} frontmatter={{title:page==='docs'?tr('Kova documentation','Kova 文档'):title}}>
+{std||page.startsWith('docs')?<StarlightPage {sidebar} headings={chapter?chapter.source.getHeadings():headings.map(([slug,text])=>({slug,text,depth:2}))} frontmatter={{title:page==='docs'?tr('Kova documentation','Kova 文档'):title}}>
+{Content&&<Content/>}
 {page==='docs'&&<>
 <p>{tr('Kova is an experimental systems programming language designed to help AI agents write verifiable software.','Kova 是一门实验性系统编程语言，旨在帮助 AI Agent 编写可验证的软件。')}</p>
 <h2 id="start">{tr('Where to start','从哪里开始')}</h2>
 {[[tr('Read your first program','阅读第一个程序'),tour,url('docs/tour')],[tr('Find a function','查找函数'),'Standard Library',url('std')],[tr('Understand design decisions','了解设计决策'),'Blog',url('blog')]].map(([q,n,h])=><a class="row" href={h}><span>{q}</span>{n} →</a>)}
-<h2 id="book">{tr('The Kova Book','Kova 语言程序设计')}</h2><a href={docs}>{tr('Browse all chapters in Chinese','浏览完整中文文档')} →</a></>}
+<h2 id="book">{tr('The Kova Book','Kova 语言程序设计')}</h2><p>{tr('All chapters are currently available in Simplified Chinese.','按章节浏览语言手册与附录。')}</p>
+{book.map(section=><section><h3>{section.label}</h3>{section.items.map(c=><a class="row" href={url(c.path,true)}>{c.title}</a>)}</section>)}</>}
 {page==='docs/tour'&&<>
 <p>{tr('Create a file named main.kova in the src directory of your project.','在项目的 src 目录中创建 main.kova 文件。')}</p><CodeBlock {zh} code={hello}/>
 <h2 id="entry">{tr('The entry point','程序入口')}</h2><p>{tr('Execution starts in','执行从这里开始')} <code>main</code>. {tr('The @io annotation marks the output operation. The function returns an integer exit code.','@io 标记了这里的输出操作。函数返回一个整数退出码。')}</p>
-<h2 id="result">{tr('Output','输出')}</h2><pre>Hello, Kova!</pre><a href={docs+'getting-started/03-guided-tour/'}>{tr('Continue the guided tour (中文)','继续阅读快速导览')} →</a></>}
+<h2 id="result">{tr('Output','输出')}</h2><pre>Hello, Kova!</pre><a href={url('docs/getting-started/03-guided-tour',true)}>{tr('Continue the guided tour (中文)','继续阅读快速导览')} →</a></>}
 {page==='std'&&<><input id="filter" placeholder={tr('Filter modules…','筛选模块…')} aria-label={search}/><h2 id="packages">{tr('Modules','模块')}</h2>
-{modules.map(([name,path,en,cn])=><a class="row module" href={name==='text'?url('std/text'):docs+'stdlib/'+path+'/'}><code>std.{name}</code><span>{tr(en,cn)} {name==='text'?'→':'→ 中文'}</span></a>)}<p id="none" hidden>{tr('No matches','没有匹配项')}</p></>}
-{std&&page!=='std'&&<>
+{!zh&&<p>Full module references are in Simplified Chinese.</p>}
+{library.map(c=><a class="row module" href={url(c.path,true)}><code>{c.label}</code><span>{c.title.slice(c.label.startsWith('std.')?c.label.length:0).replace(/^[ ·—：]+/,'')}</span></a>)}<p id="none" hidden>{tr('No matches','没有匹配项')}</p></>}
+{chapter?.path==='std/text'&&<a href={url('std/text/starts-with')}>starts_with →</a>}
+{!chapter&&std&&page!=='std'&&<>
 <p>{page==='std/text'?tr('Utilities for working with UTF-8 strings.','用于处理 UTF-8 字符串的工具。'):tr('Returns true when s begins with the given prefix.','当 s 以给定的 prefix 开头时返回 true。')}</p>
 <CodeBlock {zh} code={code}/><h2 id="api">{page==='std/text'?tr('Functions','函数'):tr('Example','示例')}</h2>
 {page==='std/text'?<a class="row" href={url('std/text/starts-with')}><code>starts_with</code> (String, String) → bool</a>:<CodeBlock {zh} code={example}/>}
-<h2 id="reference">{tr('Reference','参考资料')}</h2><a href={docs+'stdlib/08-text/'}>std.text · {tr('Full reference (中文)','完整参考')} →</a></>}
+<h2 id="reference">{tr('Reference','参考资料')}</h2><a href={url('std/text',true)}>std.text · {tr('Full reference (中文)','完整参考')} →</a></>}
 </StarlightPage>:<html lang={zh?'zh-CN':'en'}>
 <head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -58,7 +72,7 @@ const sidebar=[{label:std?'Standard Library':'Kova Book',items:index.filter(([pa
 <div><small class="tag"><i></i>{tr('Experimental systems language','实验性系统编程语言')}</small>
 <h1>Kova</h1><h2>{tr('Helping AI agents write code they can verify.','帮助 AI Agent 编写可以验证的代码。')}</h2>
 <p>{tr('Designed for fast builds, a small disk footprint, and predictable latency without a garbage collector.','为快速编译、低磁盘占用和可预测的运行延迟而设计，无需垃圾回收器。')}</p>
-<div class="actions"><a class="primary" href={url('docs/tour')}>{tr('Get started','快速上手')}　→</a><a href={git}>GitHub　→</a></div></div>
+<div class="actions"><a class="primary" href={url('docs/tour')}>{tr('Get started','快速上手')} <Arrow/></a><a href={git}>GitHub</a></div></div>
 <Diagram/>
 </div></section>
 </>}
@@ -66,7 +80,7 @@ const sidebar=[{label:std?'Standard Library':'Kova Book',items:index.filter(([pa
 <div><small>// 01　{tour}</small><h2>{tr('Your first Kova program','第一个 Kova 程序')}</h2><p>{tr('Start with a single file. Explore the entry point, the I/O annotation and the return value.','从一个文件开始，了解程序入口、I/O 注解和返回值。')}</p><a href={url('docs/tour')}>{tr('Read the guide','阅读指南')} →</a></div>
 <CodeBlock {zh} code={hello}/></section>:null}
 {!page&&<section class="wrap block"><small>// 02　{tr('Design goals','设计目标')}</small><div class="grid">{goals.map(([name,en,cn],i)=><div><h3><em>0{i+1}</em> {name}</h3><p>{tr(en,cn)}</p></div>)}</div>
-<div class="actions">{nav.map(([path,name])=><a href={url(path)}>{name} →</a>)}</div></section>}
+<div class="explore">{nav.map(([path,name])=><a href={url(path)}>{name}<Arrow/></a>)}</div></section>}
 {page==='blog'&&<article class="blog"><h1>{title}</h1><p>{tr('Language design, engineering notes and experiments from Kova.','Kova 的语言设计、工程实践与实验记录。')}</p>
 <div class="tabs">{[tr('All','全部'),...posts.map(p=>p[1])].map((n,i)=><button class:list={{active:!i}}>{n}</button>)}</div>
 {posts.map(([slug,kind,name,desc])=><a class="post" href={url('blog/'+slug)}><small>{kind}　/　{tr('Sample post','示例文章')}</small><h3>{name}</h3><p>{desc}</p></a>)}</article>}

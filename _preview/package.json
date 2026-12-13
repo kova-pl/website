@@ -7,7 +7,9 @@
     "astro": "^5.18.2"
   },
   "scripts": {
-    "build": "astro build"
+    "build": "astro build",
+    "prebuild": "node include.mjs",
+    "postbuild": "node clean.mjs"
   },
   "type": "module"
 }

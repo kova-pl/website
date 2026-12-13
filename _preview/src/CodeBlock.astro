@@ -1,5 +1,5 @@
 ---
+import {Code} from '@astrojs/starlight/components'
 const {code}=Astro.props
-const parts=code.split(/("[^"]*"|\b(?:fn|pub|return|package|import|let)\b|@io|\b(?:i64|String|bool)\b)/g)
 ---
-<div class="sample"><div><span>{code.includes('package')?'main.kova':'std.text'}</span><button data-clip>{Astro.props.zh?'复制':'Copy'}</button></div><pre><code>{parts.map((s:string,i:number)=>i%2?<b class:list={{literal:s.startsWith('"')}}>{s}</b>:s)}</code></pre></div>
+<Code code={code} lang="kova" title={code.includes('package')?'main.kova':undefined} frame={code.includes('package')?'code':'none'} />

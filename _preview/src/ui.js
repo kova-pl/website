@@ -26,9 +26,3 @@ all('.tabs button').forEach((btn,i)=>btn.onclick=()=>{
  all('.tabs button').forEach(b=>b.classList.toggle('active',b===btn))
  all('.post').forEach((p,j)=>p.hidden=i!==0&&i!==j+1)
 })
-for(const btn of all('[data-clip]'))btn.onclick=async()=>{
- const old=btn.textContent
- try{await navigator.clipboard.writeText(btn.closest('.sample').querySelector('code').textContent);btn.textContent='✓'}
- catch{btn.textContent='×'}
- setTimeout(()=>btn.textContent=old,1200)
-}

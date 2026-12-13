@@ -1,0 +1,374 @@
+<!DOCTYPE html><html lang="zh-CN" dir="ltr" data-theme="dark" data-has-toc data-has-sidebar class="astro-bguv2lll"> <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>std.mem · 内存管理器、隔离岛与共享块 | Kova</title><link rel="canonical" href="https://kova-lang.org/preview/zh-cn/std/mem/"/><link rel="alternate" hreflang="en" href="https://kova-lang.org/preview/std/mem/"/><link rel="alternate" hreflang="zh-CN" href="https://kova-lang.org/preview/zh-cn/std/mem/"/><link rel="sitemap" href="/preview/sitemap-index.xml"/><link rel="shortcut icon" href="/preview/favicon.svg" type="image/svg+xml"/><meta name="generator" content="Astro v5.18.2"/><meta name="generator" content="Starlight v0.34.0"/><meta property="og:title" content="std.mem · 内存管理器、隔离岛与共享块"/><meta property="og:type" content="article"/><meta property="og:url" content="https://kova-lang.org/preview/zh-cn/std/mem/"/><meta property="og:locale" content="zh-CN"/><meta property="og:description"/><meta property="og:site_name" content="Kova"/><meta name="twitter:card" content="summary_large_image"/><meta name="robots" content="noindex"/><script>
+	window.StarlightThemeProvider = (() => {
+		const storedTheme =
+			typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme');
+		const theme =
+			storedTheme ||
+			(window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+		document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+		return {
+			updatePickers(theme = storedTheme || 'auto') {
+				document.querySelectorAll('starlight-theme-select').forEach((picker) => {
+					const select = picker.querySelector('select');
+					if (select) select.value = theme;
+					/** @type {HTMLTemplateElement | null} */
+					const tmpl = document.querySelector(`#theme-icons`);
+					const newIcon = tmpl && tmpl.content.querySelector('.' + theme);
+					if (newIcon) {
+						const oldIcon = picker.querySelector('svg.label-icon');
+						if (oldIcon) {
+							oldIcon.replaceChildren(...newIcon.cloneNode(true).childNodes);
+						}
+					}
+				});
+			},
+		};
+	})();
+</script><template id="theme-icons"><svg aria-hidden="true" class="light astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M5 12a1 1 0 0 0-1-1H3a1 1 0 0 0 0 2h1a1 1 0 0 0 1-1Zm.64 5-.71.71a1 1 0 0 0 0 1.41 1 1 0 0 0 1.41 0l.71-.71A1 1 0 0 0 5.64 17ZM12 5a1 1 0 0 0 1-1V3a1 1 0 0 0-2 0v1a1 1 0 0 0 1 1Zm5.66 2.34a1 1 0 0 0 .7-.29l.71-.71a1 1 0 1 0-1.41-1.41l-.66.71a1 1 0 0 0 0 1.41 1 1 0 0 0 .66.29Zm-12-.29a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.71-.71a1.004 1.004 0 1 0-1.43 1.41l.73.71ZM21 11h-1a1 1 0 0 0 0 2h1a1 1 0 0 0 0-2Zm-2.64 6A1 1 0 0 0 17 18.36l.71.71a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.76-.66ZM12 6.5a5.5 5.5 0 1 0 5.5 5.5A5.51 5.51 0 0 0 12 6.5Zm0 9a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Zm0 3.5a1 1 0 0 0-1 1v1a1 1 0 0 0 2 0v-1a1 1 0 0 0-1-1Z"/></svg><svg aria-hidden="true" class="dark astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21.64 13a1 1 0 0 0-1.05-.14 8.049 8.049 0 0 1-3.37.73 8.15 8.15 0 0 1-8.14-8.1 8.59 8.59 0 0 1 .25-2A1 1 0 0 0 8 2.36a10.14 10.14 0 1 0 14 11.69 1 1 0 0 0-.36-1.05Zm-9.5 6.69A8.14 8.14 0 0 1 7.08 5.22v.27a10.15 10.15 0 0 0 10.14 10.14 9.784 9.784 0 0 0 2.1-.22 8.11 8.11 0 0 1-7.18 4.32v-.04Z"/></svg><svg aria-hidden="true" class="auto astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"/></svg></template><link rel="stylesheet" href="/preview/assets/print.DNXP8c50.css" media="print"><link rel="stylesheet" href="/preview/assets/_path_.CMRfs2YB.css">
+<link rel="stylesheet" href="/preview/assets/_path_.BokkNxZ0.css"><script type="module" src="/preview/assets/page.B1D-nYk3.js"></script></head> <body class="astro-bguv2lll"> <a href="#_top" class="astro-7q3lir66">跳转到内容</a>  <div class="page sl-flex astro-vrdttmbt"> <header class="header astro-vrdttmbt"><div class="top"><div class="bar"> <a class="logo" href="/preview/zh-cn/"><img src="/kova-logo.svg" width="44" height="44" alt="">Kova</a> <button id="search" aria-label="搜索"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none"><circle cx="8" cy="8" r="5.8"></circle><path d="M12 12l6 6"></path></svg><span>搜索</span><kbd>Ctrl K</kbd></button> <nav><a href="/preview/zh-cn/docs/">文档</a><a class="active" href="/preview/zh-cn/std/">标准库</a><a href="/preview/zh-cn/blog/">博客</a></nav> <a href="/preview/std/">EN</a> <button id="theme" aria-label="切换主题"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 14A9.5 9.5 0 0 1 10 3a9 9 0 1 0 11 11Z"></path></svg></button> <a class="repo" href="https://github.com/kova-pl/kova">GitHub →</a> </div></div> <dialog id="finder"><input type="search" placeholder="搜索" aria-label="搜索"><a href="/preview/zh-cn/">Kova</a><a href="/preview/zh-cn/docs/">文档</a><a href="/preview/zh-cn/std/">标准库</a><a href="/preview/zh-cn/blog/">博客</a><a href="/preview/zh-cn/docs/tour/">快速上手 · Hello, Kova</a><a href="/preview/zh-cn/std/text/">std.text</a><a href="/preview/zh-cn/std/text/starts-with/">std.text.starts_with</a><a href="/preview/zh-cn/blog/contracts/">一个函数应该告诉调用者什么？</a><a href="/preview/zh-cn/blog/builds/">第二次构建的成本</a><a href="/preview/zh-cn/docs/concurrency/14-uncolored-concurrency/">第 14 章：无染色结构化并发</a><a href="/preview/zh-cn/docs/concurrency/15-static-effects-annotations/">第 15 章：静态效应与 18 个公开注解</a><a href="/preview/zh-cn/docs/concurrency/16-comptime-derive-annotations/">第 16 章：comptime、@derive 与类型化切面注解</a><a href="/preview/zh-cn/docs/concurrency/17-unsafe-c-ffi/">第 17 章：unsafe 与 C 互操作</a><a href="/preview/zh-cn/docs/core/04-variables-types-strings/">第 4 章：变量、基础类型与字符串</a><a href="/preview/zh-cn/docs/core/05-control-flow-matching/">第 5 章：控制流与模式匹配</a><a href="/preview/zh-cn/docs/core/06-functions-structs-enums/">第 6 章：函数、结构体与枚举</a><a href="/preview/zh-cn/docs/core/07-arrays-slices-generics/">第 7 章：定长数组、切片与泛型</a><a href="/preview/zh-cn/docs/core/08-traits-dispatch/">第 8 章：Trait、静态与动态派发</a><a href="/preview/zh-cn/docs/core/09-packages-modules/">第 9 章：包、模块与可见性</a><a href="/preview/zh-cn/docs/getting-started/01-why-kova/">第 1 章：为什么是 Kova</a><a href="/preview/zh-cn/docs/getting-started/02-installation/">第 2 章：安装与开发环境</a><a href="/preview/zh-cn/docs/getting-started/03-guided-tour/">第 3 章：Kova 快速导览</a><a href="/preview/zh-cn/docs/memory/10-ownership-unique-refs/">第 10 章：所有权、@unique 与借用视图</a><a href="/preview/zh-cn/docs/memory/11-defer-errdefer-destroy/">第 11 章：defer、errdefer 与 destroy(move self)</a><a href="/preview/zh-cn/docs/memory/12-memory-managers-containers/">第 12 章：内存管理器与标准容器契约</a><a href="/preview/zh-cn/docs/memory/13-error-handling/">第 13 章：错误处理与传播体系</a><a href="/preview/zh-cn/docs/reference/appendix-a-syntax/">附录 A：关键字、运算符与语法速查表</a><a href="/preview/zh-cn/docs/reference/appendix-b-annotations/">附录 B：全部 18 个公开 @ 注解完整参考</a><a href="/preview/zh-cn/docs/reference/appendix-c-diagnostics/">附录 C：诊断码与 Lint 码索引</a><a href="/preview/zh-cn/docs/reference/appendix-d-coming-from/">附录 D：从 Rust / Go / Zig / C++ 迁移到 Kova</a><a href="/preview/zh-cn/docs/reference/appendix-e-v050-migration/">附录 E：从 v0.4.7 迁移到 v0.5.0</a><a href="/preview/zh-cn/std/overview/">标准库总览与设计原则</a><a href="/preview/zh-cn/std/alloc/">std.alloc · 底层字节分配器</a><a href="/preview/zh-cn/std/mem/">std.mem · 内存管理器、隔离岛与共享块</a><a href="/preview/zh-cn/std/bytes/">std.bytes · 字节缓冲、位流与线协议帧</a><a href="/preview/zh-cn/std/collections/">std.collections · 标准容器与所有权契约</a><a href="/preview/zh-cn/std/iter/">std.iter · 串行与并行迭代器</a><a href="/preview/zh-cn/std/err/">std.err · 动态错误链与故障隔离</a><a href="/preview/zh-cn/std/fmt/">std.fmt · 格式化缓冲与无分配转换</a><a href="/preview/zh-cn/std/unicode/">std.unicode · Unicode 16.0 属性与有界规范化</a><a href="/preview/zh-cn/std/math/">std.math · 数值计算、位运算与大整数</a><a href="/preview/zh-cn/std/meta-contracts/">std.meta 与 std.contracts · 编译期反射与形式化契约</a><a href="/preview/zh-cn/std/io/">std.io — 字节流、缓冲与 I/O 传输</a><a href="/preview/zh-cn/std/fs/">std.fs — 能力受限文件系统、文件流与内存/内嵌后端</a><a href="/preview/zh-cn/std/path/">std.path — 纯词法路径解析与构造</a><a href="/preview/zh-cn/std/os/">std.os — 宿主环境、命令行参数与环境变量快照</a><a href="/preview/zh-cn/std/process/">std.process — 子进程执行、输出捕获与当前进程控制</a><a href="/preview/zh-cn/std/signal/">std.signal — 进程信号枚举与优雅停机监视</a><a href="/preview/zh-cn/std/cli/">std.cli — 声明式命令行解析、帮助、补全与终端交互</a><a href="/preview/zh-cn/std/sys/">std.sys — 底层内存状态、页租约、外部租借账本与验证帧</a><a href="/preview/zh-cn/std/task/">std.task — 结构化并发、任务作用域与任务本地上下文</a><a href="/preview/zh-cn/std/sync/">std.sync — 通道、互斥锁、读写锁与并发协调原语</a><a href="/preview/zh-cn/std/time/">std.time — 单调时钟、Deadline、公历时间与 IANA 时区库</a><a href="/preview/zh-cn/std/net/">std.net：TCP、UDP、IP 地址与慢路径诊断</a><a href="/preview/zh-cn/std/tls/">std.tls：TLS 加密传输与证书配置</a><a href="/preview/zh-cn/std/http/">std.http：HTTP/1.1 服务端、客户端、路由、SSE、WebSocket 与 HPACK</a><a href="/preview/zh-cn/std/url/">std.url：URL 解析、相对路径合并、查询参数与百分号编码</a><a href="/preview/zh-cn/std/json/">std.json：流式游标、构建器、路径查询、零拷贝投影与格式化</a><a href="/preview/zh-cn/std/encoding/">std.encoding：Hex、Base64、端序、Varint/ZigZag 与零分配 RFC 4648 编解码</a><a href="/preview/zh-cn/std/compress/">std.compress：有界压缩解压、流式编解码与 Tar/Zip 归档</a><a href="/preview/zh-cn/std/crypto/">std.crypto：密码学原语、AEAD、密钥派生、签名与安全零化</a><a href="/preview/zh-cn/std/hash/">std.hash：CRC32/CRC32C 与 XXH3 高速非加密哈希</a><a href="/preview/zh-cn/std/regex/">std.regex：线性时间 NFA 正则引擎</a><a href="/preview/zh-cn/std/rand-uuid/">std.rand 与 std.uuid：随机数生成、UUID v4/v7 与 ULID</a><a href="/preview/zh-cn/std/obs/">std.obs：结构化日志、Span 追踪、指标导出与有界进度/窄权限能力</a><a href="/preview/zh-cn/std/testing/">std.testing：断言上下文、确定性仿真、基准测试、属性测试与快照</a><a href="/preview/zh-cn/std/recipes-and-x/">std.recipes 最佳实践与 x.* 扩展库全景</a><a href="/preview/zh-cn/docs/toolchain/18-fast-loops-architecture/">第 18 章：极速闭环架构：编译快、内存省、写盘少</a><a href="/preview/zh-cn/docs/toolchain/19-agent-first-workflow/">第 19 章：Agent 原生工程工作流</a><a href="/preview/zh-cn/docs/toolchain/20-testing-lint-wasm/">第 20 章：测试、Lint、消毒器与 WebAssembly</a><p hidden>没有匹配项</p></dialog> <script type="module">const o=e=>document.querySelector(e),l=e=>Array.from(document.querySelectorAll(e));o("#theme").onclick=()=>{const e=document.documentElement,t=e.dataset.theme==="dark"?"light":"dark";e.dataset.theme=t;try{localStorage.setItem("starlight-theme",t)}catch{}};const n=o("#finder");o("#search").onclick=()=>{n.showModal(),n.querySelector("input").focus()};document.addEventListener("keydown",e=>{(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"&&(e.preventDefault(),o("#search").click())});n.onclick=e=>{e.target===n&&n.close()};function s(e,t,c){e&&(e.oninput=()=>{const r=l(t);for(const a of r)a.hidden=!a.textContent.toLowerCase().includes(e.value.trim().toLowerCase());o(c).hidden=r.some(a=>!a.hidden)})}s(o("#finder input"),"#finder a","#finder p");s(o("#filter"),".module","#none");l(".tabs button").forEach((e,t)=>e.onclick=()=>{l(".tabs button").forEach(c=>c.classList.toggle("active",c===e)),l(".post").forEach((c,r)=>c.hidden=t!==0&&t!==r+1)});</script></header> <nav class="sidebar print:hidden astro-vrdttmbt" aria-label="主要"> <starlight-menu-button class="print:hidden astro-jif73yzw"> <button aria-expanded="false" aria-label="菜单" aria-controls="starlight__sidebar" class="sl-flex md:sl-hidden astro-jif73yzw"> <svg aria-hidden="true" class="open-menu astro-jif73yzw astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M3 8h18a1 1 0 1 0 0-2H3a1 1 0 0 0 0 2Zm18 8H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Zm0-5H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Z"/></svg> <svg aria-hidden="true" class="close-menu astro-jif73yzw astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="m13.41 12 6.3-6.29a1.004 1.004 0 1 0-1.42-1.42L12 10.59l-6.29-6.3a1.004 1.004 0 0 0-1.42 1.42l6.3 6.29-6.3 6.29a1 1 0 0 0 0 1.42.998.998 0 0 0 1.42 0l6.29-6.3 6.29 6.3a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.42L13.41 12Z"/></svg> </button> </starlight-menu-button> <script type="module">class s extends HTMLElement{constructor(){super(),this.btn=this.querySelector("button"),this.btn.addEventListener("click",()=>this.toggleExpanded());const t=this.closest("nav");t&&t.addEventListener("keyup",e=>this.closeOnEscape(e))}setExpanded(t){this.setAttribute("aria-expanded",String(t)),document.body.toggleAttribute("data-mobile-menu-expanded",t)}toggleExpanded(){this.setExpanded(this.getAttribute("aria-expanded")!=="true")}closeOnEscape(t){t.code==="Escape"&&(this.setExpanded(!1),this.btn.focus())}}customElements.define("starlight-menu-button",s);</script>   <div id="starlight__sidebar" class="sidebar-pane astro-vrdttmbt"> <div class="sidebar-content sl-flex astro-vrdttmbt"> <sl-sidebar-state-persist data-hash="1lsmq75" class="astro-kku4brbg"> <script aria-hidden="true">
+		(() => {
+			try {
+				if (!matchMedia('(min-width: 50em)').matches) return;
+				/** @type {HTMLElement | null} */
+				const target = document.querySelector('sl-sidebar-state-persist');
+				const state = JSON.parse(sessionStorage.getItem('sl-sidebar-state') || '0');
+				if (!target || !state || target.dataset.hash !== state.hash) return;
+				window._starlightScrollRestore = state.scroll;
+				customElements.define(
+					'sl-sidebar-restore',
+					class SidebarRestore extends HTMLElement {
+						connectedCallback() {
+							try {
+								const idx = parseInt(this.dataset.index || '');
+								const details = this.closest('details');
+								if (details && typeof state.open[idx] === 'boolean') details.open = state.open[idx];
+							} catch {}
+						}
+					}
+				);
+			} catch {}
+		})();
+	</script>  <ul class="top-level astro-3ii7xxms"> <li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/" aria-current="false" class="large astro-3ii7xxms"> <span class="astro-3ii7xxms">标准库索引</span>  </a> </li><li class="astro-3ii7xxms"> <details open class="astro-3ii7xxms"> <sl-sidebar-restore data-index="0"></sl-sidebar-restore> <summary class="astro-3ii7xxms"> <div class="group-label astro-3ii7xxms"> <span class="large astro-3ii7xxms">标准库</span>  </div> <svg aria-hidden="true" class="caret astro-3ii7xxms astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg> </summary> <ul class="astro-3ii7xxms"> <li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/overview/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">标准库总览</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/alloc/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.alloc</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/mem/" aria-current="page" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.mem</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/bytes/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.bytes</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/collections/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.collections</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/iter/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.iter</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/err/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.err</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/fmt/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.fmt</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/text/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.text</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/unicode/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.unicode</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/math/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.math</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/meta-contracts/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.meta</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/io/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.io</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/fs/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.fs</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/path/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.path</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/os/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.os</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/process/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.process</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/signal/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.signal</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/cli/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.cli</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/sys/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.sys</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/task/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.task</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/sync/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.sync</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/time/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.time</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/net/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.net</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/tls/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.tls</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/http/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.http</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/url/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.url</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/json/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.json</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/encoding/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.encoding</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/compress/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.compress</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/crypto/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.crypto</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/hash/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.hash</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/regex/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.regex</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/rand-uuid/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.rand</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/obs/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.obs</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/testing/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.testing</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/std/recipes-and-x/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">std.recipes</span>  </a> </li> </ul>  </details> </li> </ul>   <script aria-hidden="true">
+		(() => {
+			const scroller = document.getElementById('starlight__sidebar');
+			if (!window._starlightScrollRestore || !scroller) return;
+			scroller.scrollTop = window._starlightScrollRestore;
+			delete window._starlightScrollRestore;
+		})();
+	</script> </sl-sidebar-state-persist>  <div class="md:sl-hidden"> <div class="mobile-preferences sl-flex astro-wu23bvmt"> <div class="social-icons astro-wu23bvmt">  </div> <starlight-theme-select>  <label style="--sl-select-width: 6.25em" class="astro-4yphtoen"> <span class="sr-only astro-4yphtoen">选择主题</span> <svg aria-hidden="true" class="icon label-icon astro-4yphtoen astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"/></svg> <select value="auto" autocomplete="off" class="astro-4yphtoen"> <option value="dark" class="astro-4yphtoen">深色</option><option value="light" class="astro-4yphtoen">浅色</option><option value="auto" selected class="astro-4yphtoen">自动</option> </select> <svg aria-hidden="true" class="icon caret astro-4yphtoen astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M17 9.17a1 1 0 0 0-1.41 0L12 12.71 8.46 9.17a1 1 0 1 0-1.41 1.42l4.24 4.24a1.002 1.002 0 0 0 1.42 0L17 10.59a1.002 1.002 0 0 0 0-1.42Z"/></svg> </label>  </starlight-theme-select>  <script>
+	StarlightThemeProvider.updatePickers();
+</script> <script type="module">const r="starlight-theme",o=e=>e==="auto"||e==="dark"||e==="light"?e:"auto",c=()=>o(typeof localStorage<"u"&&localStorage.getItem(r));function n(e){typeof localStorage<"u"&&localStorage.setItem(r,e==="light"||e==="dark"?e:"")}const l=()=>matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";function t(e){StarlightThemeProvider.updatePickers(e),document.documentElement.dataset.theme=e==="auto"?l():e,n(e)}matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{c()==="auto"&&t("auto")});class s extends HTMLElement{constructor(){super(),t(c()),this.querySelector("select")?.addEventListener("change",a=>{a.currentTarget instanceof HTMLSelectElement&&t(o(a.currentTarget.value))})}}customElements.define("starlight-theme-select",s);</script> <starlight-lang-select><label style="--sl-select-width: 7em" class="astro-4yphtoen"> <span class="sr-only astro-4yphtoen">选择语言</span> <svg aria-hidden="true" class="icon label-icon astro-4yphtoen astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path fill-rule="evenodd" d="M8.516 3a.94.94 0 0 0-.941.94v1.15H2.94a.94.94 0 1 0 0 1.882h7.362a7.422 7.422 0 0 1-1.787 3.958 7.42 7.42 0 0 1-1.422-2.425.94.94 0 1 0-1.774.627 9.303 9.303 0 0 0 1.785 3.043 7.422 7.422 0 0 1-4.164 1.278.94.94 0 1 0 0 1.881 9.303 9.303 0 0 0 5.575-1.855 9.303 9.303 0 0 0 4.11 1.74l-.763 1.525a.968.968 0 0 0-.016.034l-1.385 2.77a.94.94 0 1 0 1.683.841l1.133-2.267h5.806l1.134 2.267a.94.94 0 0 0 1.683-.841l-1.385-2.769a.95.95 0 0 0-.018-.036l-3.476-6.951a.94.94 0 0 0-1.682 0l-1.82 3.639a7.423 7.423 0 0 1-3.593-1.256 9.303 9.303 0 0 0 2.27-5.203h1.894a.94.94 0 0 0 0-1.881H9.456V3.94A.94.94 0 0 0 8.516 3Zm6.426 11.794a1.068 1.068 0 0 1-.02.039l-.703 1.407h3.924l-1.962-3.924-1.24 2.478Z" clip-rule="evenodd"/></svg> <select value="/preview/zh-cn/std/mem/" autocomplete="off" class="astro-4yphtoen"> <option value="/preview/std/mem/" class="astro-4yphtoen">English</option><option value="/preview/zh-cn/std/mem/" selected class="astro-4yphtoen">中文</option> </select> <svg aria-hidden="true" class="icon caret astro-4yphtoen astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M17 9.17a1 1 0 0 0-1.41 0L12 12.71 8.46 9.17a1 1 0 1 0-1.41 1.42l4.24 4.24a1.002 1.002 0 0 0 1.42 0L17 10.59a1.002 1.002 0 0 0 0-1.42Z"/></svg> </label> </starlight-lang-select><script type="module">class s extends HTMLElement{constructor(){super();const e=this.querySelector("select");e&&(e.addEventListener("change",t=>{t.currentTarget instanceof HTMLSelectElement&&(window.location.pathname=t.currentTarget.value)}),window.addEventListener("pageshow",t=>{if(!t.persisted)return;const n=e.querySelector("option[selected]")?.index;n!==e.selectedIndex&&(e.selectedIndex=n??0)}))}}customElements.define("starlight-lang-select",s);</script> </div>  </div> </div> </div> </nav> <div class="main-frame astro-vrdttmbt">  <script type="module">const a=document.getElementById("starlight__sidebar"),n=a?.querySelector("sl-sidebar-state-persist"),o="sl-sidebar-state",i=()=>{let t=[];const e=n?.dataset.hash||"";try{const s=sessionStorage.getItem(o),r=JSON.parse(s||"{}");Array.isArray(r.open)&&r.hash===e&&(t=r.open)}catch{}return{hash:e,open:t,scroll:a?.scrollTop||0}},c=t=>{try{sessionStorage.setItem(o,JSON.stringify(t))}catch{}},d=()=>c(i()),l=(t,e)=>{const s=i();s.open[e]=t,c(s)};n?.addEventListener("click",t=>{if(!(t.target instanceof Element))return;const e=t.target.closest("summary")?.closest("details");if(!e)return;const s=e.querySelector("sl-sidebar-restore"),r=parseInt(s?.dataset.index||"");isNaN(r)||l(!e.open,r)});addEventListener("visibilitychange",()=>{document.visibilityState==="hidden"&&d()});addEventListener("pageHide",d);</script> <div class="lg:sl-flex astro-67yu43on"> <aside class="right-sidebar-container print:hidden astro-67yu43on"> <div class="right-sidebar astro-67yu43on"> <script type="module" src="/preview/assets/MobileTableOfContents.astro_astro_type_script_index_0_lang.C181hMzK.js"></script><script type="module" src="/preview/assets/TableOfContents.astro_astro_type_script_index_0_lang.CKWWgpjV.js"></script><div class="lg:sl-hidden astro-pb3aqygn"><mobile-starlight-toc data-min-h="2" data-max-h="3" class="astro-doynk5tl"><nav aria-labelledby="starlight__on-this-page--mobile" class="astro-doynk5tl"><details id="starlight__mobile-toc" class="astro-doynk5tl"><summary id="starlight__on-this-page--mobile" class="sl-flex astro-doynk5tl"><div class="toggle sl-flex astro-doynk5tl">本页内容<svg aria-hidden="true" class="caret astro-doynk5tl astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></div><span class="display-current astro-doynk5tl"></span></summary><div class="dropdown astro-doynk5tl"><ul class="isMobile astro-g2bywc46" style="--depth: 0;"> <li class="astro-g2bywc46" style="--depth: 0;"> <a href="#_top" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">概述</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#核心类型枚举与-trait" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">核心类型、枚举与 Trait</span> </a> <ul class="isMobile astro-g2bywc46" style="--depth: 1;"> <li class="astro-g2bywc46" style="--depth: 1;"> <a href="#1-作用域内存管理器与隔离岛" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">1. 作用域内存管理器与隔离岛</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#2-有界缓冲块与无锁版本槽" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2. 有界缓冲块与无锁版本槽</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#3-字节序与布局见证layout-witnesses" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">3. 字节序与布局见证（Layout Witnesses）</span> </a>  </li> </ul>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#常用函数与方法速查" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">常用函数与方法速查</span> </a> <ul class="isMobile astro-g2bywc46" style="--depth: 1;"> <li class="astro-g2bywc46" style="--depth: 1;"> <a href="#内存管理器" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">内存管理器</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#bufferbuilderblock-与-sharedbuffer" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">BufferBuilder、Block 与 SharedBuffer</span> </a>  </li> </ul>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#实战代码范例" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">实战代码范例</span> </a> <ul class="isMobile astro-g2bywc46" style="--depth: 1;"> <li class="astro-g2bywc46" style="--depth: 1;"> <a href="#范例-1arenamgr-作用域与绑定容器" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">范例 1：ArenaMgr 作用域与绑定容器</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#范例-2构造不可变共享块并安全子切片" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">范例 2：构造不可变共享块并安全子切片</span> </a>  </li> </ul>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#工程注意事项与常见陷阱" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">工程注意事项与常见陷阱</span> </a>  </li> </ul> </div></details></nav></mobile-starlight-toc></div><div class="right-sidebar-panel sl-hidden lg:sl-block astro-pb3aqygn"><div class="sl-container astro-pb3aqygn"><starlight-toc data-min-h="2" data-max-h="3"><nav aria-labelledby="starlight__on-this-page"><h2 id="starlight__on-this-page">本页内容</h2><ul class="astro-g2bywc46" style="--depth: 0;"> <li class="astro-g2bywc46" style="--depth: 0;"> <a href="#_top" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">概述</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#核心类型枚举与-trait" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">核心类型、枚举与 Trait</span> </a> <ul class="astro-g2bywc46" style="--depth: 1;"> <li class="astro-g2bywc46" style="--depth: 1;"> <a href="#1-作用域内存管理器与隔离岛" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">1. 作用域内存管理器与隔离岛</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#2-有界缓冲块与无锁版本槽" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2. 有界缓冲块与无锁版本槽</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#3-字节序与布局见证layout-witnesses" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">3. 字节序与布局见证（Layout Witnesses）</span> </a>  </li> </ul>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#常用函数与方法速查" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">常用函数与方法速查</span> </a> <ul class="astro-g2bywc46" style="--depth: 1;"> <li class="astro-g2bywc46" style="--depth: 1;"> <a href="#内存管理器" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">内存管理器</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#bufferbuilderblock-与-sharedbuffer" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">BufferBuilder、Block 与 SharedBuffer</span> </a>  </li> </ul>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#实战代码范例" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">实战代码范例</span> </a> <ul class="astro-g2bywc46" style="--depth: 1;"> <li class="astro-g2bywc46" style="--depth: 1;"> <a href="#范例-1arenamgr-作用域与绑定容器" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">范例 1：ArenaMgr 作用域与绑定容器</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#范例-2构造不可变共享块并安全子切片" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">范例 2：构造不可变共享块并安全子切片</span> </a>  </li> </ul>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#工程注意事项与常见陷阱" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">工程注意事项与常见陷阱</span> </a>  </li> </ul> </nav></starlight-toc></div></div> </div> </aside> <div class="main-pane astro-67yu43on">  <main data-pagefind-body class="astro-bguv2lll" lang="zh-CN" dir="ltr">    <div class="content-panel astro-7nkwcw3z"> <div class="sl-container astro-7nkwcw3z"> <h1 id="_top" class="astro-j6tvhyss">std.mem · 内存管理器、隔离岛与共享块</h1>  </div> </div>  <div class="content-panel astro-7nkwcw3z"> <div class="sl-container astro-7nkwcw3z"> <div class="sl-markdown-content"> <p><code dir="auto">std.mem</code> 是 Kova 核心内存与跨任务共享基础设施，提供三大正交能力：</p>
+<ol>
+<li><strong>作用域内存管理器</strong>：通过 <code dir="auto">ArenaMgr</code>、<code dir="auto">BudgetArenaMgr</code>、<code dir="auto">QuotaArenaMgr</code>、<code dir="auto">PoolMgr</code>、<code dir="auto">GenPool64Mgr</code>、<code dir="auto">PolicyMgr</code> 及实验性 <code dir="auto">LocalGcMgr</code> 控制分配预算与回收周期。</li>
+<li><strong>隔离岛与无锁版本发布</strong>：<code dir="auto">MutIsland[Root]</code> / <code dir="auto">FrozenIsland[Root]</code>、<code dir="auto">BufferBuilder[T]</code> / <code dir="auto">Block[T]</code> / <code dir="auto">SharedBuffer[T]</code>、<code dir="auto">FrozenVersionSlot[T]</code>、<code dir="auto">AtomicFrozen[T]</code> 与 <code dir="auto">SwapBox[T]</code>。</li>
+<li><strong>跨平台字节序与布局见证</strong>：<code dir="auto">Le16</code>/<code dir="auto">Le32</code>/<code dir="auto">Le64</code>/<code dir="auto">Be16</code>/<code dir="auto">Be32</code>/<code dir="auto">Be64</code>，以及 <code dir="auto">BitwiseCopy</code>、<code dir="auto">AnyBitPattern</code>、<code dir="auto">NoPadding</code> 见证 trait。</li>
+</ol>
+<blockquote>
+<p><strong>导入方式</strong>：</p>
+<div class="expressive-code"><link rel="stylesheet" href="/preview/assets/ec.ox3fe.css"><script type="module" src="/preview/assets/ec.0vx5m.js"></script><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="kova"><code><div class="ec-line"><div class="code"><span style="--0:#F97583;--1:#BF3441">import</span><span style="--0:#E1E4E8;--1:#24292E"> std.mem.{</span><span style="--0:#79B8FF;--1:#005CC5">ArenaMgr</span><span style="--0:#E1E4E8;--1:#24292E">, </span><span style="--0:#79B8FF;--1:#005CC5">BudgetArenaMgr</span><span style="--0:#E1E4E8;--1:#24292E">, </span><span style="--0:#79B8FF;--1:#005CC5">PoolMgr</span><span style="--0:#E1E4E8;--1:#24292E">, </span><span style="--0:#B392F0;--1:#6F42C1">BufferBuilder</span><span style="--0:#E1E4E8;--1:#24292E">, </span><span style="--0:#B392F0;--1:#6F42C1">Block</span><span style="--0:#E1E4E8;--1:#24292E">, </span><span style="--0:#B392F0;--1:#6F42C1">SharedBuffer</span><span style="--0:#E1E4E8;--1:#24292E">, </span><span style="--0:#B392F0;--1:#6F42C1">BlockErr</span><span style="--0:#E1E4E8;--1:#24292E">}</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="import std.mem.{ArenaMgr, BudgetArenaMgr, PoolMgr, BufferBuilder, Block, SharedBuffer, BlockErr}"><div></div></button></div></figure></div>
+<p>速查命令：<code dir="auto">kova query std.mem --json</code></p>
+</blockquote>
+<hr>
+<div class="sl-heading-wrapper level-h2"><h2 id="核心类型枚举与-trait">核心类型、枚举与 Trait</h2><a class="sl-anchor-link" href="#核心类型枚举与-trait"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “核心类型、枚举与 Trait”</span></a></div>
+<div class="sl-heading-wrapper level-h3"><h3 id="1-作用域内存管理器与隔离岛">1. 作用域内存管理器与隔离岛</h3><a class="sl-anchor-link" href="#1-作用域内存管理器与隔离岛"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “1. 作用域内存管理器与隔离岛”</span></a></div>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>种类</th>
+<th>所有权 / 析构</th>
+<th>职责与核心特性</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="auto">ArenaMgr</code></td>
+<td><code dir="auto">struct</code></td>
+<td><code dir="auto">destroy(self) -> void</code></td>
+<td>区域分配器，支持 <code dir="auto">with (mem: arena)</code> 与 <code dir="auto">Vec.new_in(arena)</code>，结束时整块释放。实现 <code dir="auto">IslandManager</code> 与 <code dir="auto">BufferManager</code>。</td>
+</tr>
+<tr>
+<td><code dir="auto">ArenaRef[T]</code></td>
+<td><code dir="auto">struct</code></td>
+<td>借用管理引用</td>
+<td>绑定 <code dir="auto">ArenaMgr</code> 内的受管对象引用，支持 <code dir="auto">try_borrow_read</code> / <code dir="auto">try_borrow_write</code> 借用检查。</td>
+</tr>
+<tr>
+<td><code dir="auto">BudgetArenaMgr</code></td>
+<td><code dir="auto">struct</code></td>
+<td><code dir="auto">destroy(self) -> void</code></td>
+<td>带硬预算上限、内联 fast-path（<code dir="auto">alloc_fast_64</code>）与 <code dir="auto">try_reserve</code> 的高性能 Arena。</td>
+</tr>
+<tr>
+<td><code dir="auto">QuotaArenaMgr</code></td>
+<td><code dir="auto">struct</code></td>
+<td><code dir="auto">destroy(self) -> void</code></td>
+<td>带字节配额计数与 <code dir="auto">quota_exceeded_count()</code> 审计的 Arena。</td>
+</tr>
+<tr>
+<td><code dir="auto">PoolMgr</code></td>
+<td><code dir="auto">struct</code></td>
+<td><code dir="auto">destroy(self) -> void</code></td>
+<td>固定槽位大小与数量的定长对象池（<code dir="auto">alloc_slot</code> / <code dir="auto">free_slot</code>）。</td>
+</tr>
+<tr>
+<td><code dir="auto">GenPool64Mgr</code></td>
+<td><code dir="auto">struct</code></td>
+<td><code dir="auto">destroy(self) -> void</code></td>
+<td>带 64 位代际校验与 <code dir="auto">alloc_slot_fast</code> 的防悬垂定长池。</td>
+</tr>
+<tr>
+<td><code dir="auto">PolicyMgr</code></td>
+<td><code dir="auto">struct</code></td>
+<td>包装 <code dir="auto">dyn MemManager</code> 与 <code dir="auto">dyn MemPolicy</code></td>
+<td>基于准入策略（<code dir="auto">admit</code> / <code dir="auto">record</code>）的策略代理管理器。</td>
+</tr>
+<tr>
+<td><code dir="auto">LocalGcMgr</code></td>
+<td><code dir="auto">@unique</code> <code dir="auto">@experimental</code></td>
+<td><code dir="auto">destroy(move self) -> void</code></td>
+<td>仅限单所有者隔离岛内部的局部图回收器，支持主动 <code dir="auto">collect()</code>，无全局 STW。</td>
+</tr>
+<tr>
+<td><code dir="auto">MutIsland[Root]</code></td>
+<td><code dir="auto">@unique</code></td>
+<td><code dir="auto">destroy(self) -> void</code></td>
+<td>单任务独占的可变对象隔离岛（<code dir="auto">ArenaIsland[Root]</code> 为其别名），可 <code dir="auto">freeze()</code> 冻结为只读岛或 <code dir="auto">adopt</code> 子岛。</td>
+</tr>
+<tr>
+<td><code dir="auto">FrozenIsland[Root]</code></td>
+<td><code dir="auto">@unique</code></td>
+<td><code dir="auto">destroy(self) -> void</code></td>
+<td>引用计数的不可变隔离岛，支持 <code dir="auto">retain()</code> 跨任务共享及 <code dir="auto">try_thaw()</code> 唯一解冻回 <code dir="auto">MutIsland</code>。</td>
+</tr>
+<tr>
+<td><code dir="auto">IslandCreateErr</code></td>
+<td><code dir="auto">enum</code></td>
+<td>值类型</td>
+<td>变体：<code dir="auto">BudgetExceeded</code>、<code dir="auto">OutOfMemory</code>。</td>
+</tr>
+<tr>
+<td><code dir="auto">MemManager</code> / <code dir="auto">MemPolicy</code> / <code dir="auto">IslandManager</code></td>
+<td><code dir="auto">trait</code></td>
+<td>接口约束</td>
+<td>自定义内存后端、准入策略与隔离岛预算提供方抽象。</td>
+</tr>
+</tbody>
+</table>
+<div class="sl-heading-wrapper level-h3"><h3 id="2-有界缓冲块与无锁版本槽">2. 有界缓冲块与无锁版本槽</h3><a class="sl-anchor-link" href="#2-有界缓冲块与无锁版本槽"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “2. 有界缓冲块与无锁版本槽”</span></a></div>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>种类</th>
+<th>所有权 / 析构</th>
+<th>职责与核心特性</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="auto">BufferBuilder[T]</code></td>
+<td><code dir="auto">@unique</code></td>
+<td><code dir="auto">destroy(move self) -> void</code></td>
+<td>定长对齐缓冲区构造器，逐元素 <code dir="auto">write_next</code> 写满后 <code dir="auto">finish()</code> 转为 <code dir="auto">Block[T]</code>。</td>
+</tr>
+<tr>
+<td><code dir="auto">Block[T]</code></td>
+<td><code dir="auto">@unique</code></td>
+<td><code dir="auto">destroy(move self) -> void</code></td>
+<td>唯一拥有固定对齐内存块，可修改元素或 <code dir="auto">freeze()</code> 冻结为 <code dir="auto">SharedBuffer[T]</code>。</td>
+</tr>
+<tr>
+<td><code dir="auto">SharedBuffer[T]</code></td>
+<td><code dir="auto">@unique</code></td>
+<td><code dir="auto">destroy(move self)</code> / <code dir="auto">release(move self) -> bool</code></td>
+<td>不可变引用计数共享块，支持 O(1) <code dir="auto">retain()</code>、<code dir="auto">slice(offset, len)</code> 切片与 <code dir="auto">try_thaw()</code> 解冻。</td>
+</tr>
+<tr>
+<td><code dir="auto">BlockErr</code></td>
+<td><code dir="auto">enum</code></td>
+<td>值类型</td>
+<td><code dir="auto">BudgetExceeded</code>、<code dir="auto">InvalidAlignment</code>、<code dir="auto">SizeOverflow</code>、<code dir="auto">LiveLeaseConflict</code>、<code dir="auto">SharedThawForbidden</code>、<code dir="auto">CapacityFull</code>、<code dir="auto">IncompleteInit</code>、<code dir="auto">OutOfBounds</code>。</td>
+</tr>
+<tr>
+<td><code dir="auto">FrozenVersionSlot[T]</code></td>
+<td><code dir="auto">@unique</code></td>
+<td><code dir="auto">destroy(move self)</code> / <code dir="auto">release_slot_owner(move self)</code></td>
+<td>多读者单写者热更新版本槽（约束 <code dir="auto">T: VersionSlotValue</code>，内置支持 <code dir="auto">i64</code>、<code dir="auto">SharedBuffer[T]</code>、<code dir="auto">FrozenIsland[T]</code>）。</td>
+</tr>
+<tr>
+<td><code dir="auto">FrozenVersionSlotRef[T]</code> / <code dir="auto">FrozenLease[T]</code></td>
+<td><code dir="auto">@unique</code></td>
+<td><code dir="auto">destroy(move self)</code> / <code dir="auto">release(move self)</code></td>
+<td>计数槽位句柄与读者租约；活跃租约会阻止旧版本提前回收。</td>
+</tr>
+<tr>
+<td><code dir="auto">VersionSlotErr</code></td>
+<td><code dir="auto">enum</code></td>
+<td>值类型</td>
+<td><code dir="auto">SlotClosed</code>、<code dir="auto">AlreadyClosed</code>、<code dir="auto">ConcurrentPublishRejected</code>、<code dir="auto">BudgetBackpressure</code>、<code dir="auto">InvalidCandidateBytes</code>、<code dir="auto">OutOfMemory</code>、<code dir="auto">Cancelled</code>。</td>
+</tr>
+<tr>
+<td><code dir="auto">AtomicFrozen[T]</code> / <code dir="auto">SwapBox[T]</code></td>
+<td><code dir="auto">struct</code></td>
+<td><code dir="auto">destroy(self) -> void</code></td>
+<td>基于 <code dir="auto">CoMutex</code> 门控的原子冻结岛指针与无锁风格快照交换盒。</td>
+</tr>
+</tbody>
+</table>
+<div class="sl-heading-wrapper level-h3"><h3 id="3-字节序与布局见证layout-witnesses">3. 字节序与布局见证（Layout Witnesses）</h3><a class="sl-anchor-link" href="#3-字节序与布局见证layout-witnesses"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “3. 字节序与布局见证（Layout Witnesses）”</span></a></div>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>种类</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="auto">Le16</code> / <code dir="auto">Le32</code> / <code dir="auto">Le64</code></td>
+<td><code dir="auto">@repr(.c)</code> 值结构体</td>
+<td>小端定宽整数封装（派生 <code dir="auto">BitwiseCopy, AnyBitPattern, NoPadding</code>），提供 <code dir="auto">.new(v)</code>、<code dir="auto">.get()</code>、<code dir="auto">.from_bytes(...)</code>、<code dir="auto">.to_bytes()</code>。</td>
+</tr>
+<tr>
+<td><code dir="auto">Be16</code> / <code dir="auto">Be32</code> / <code dir="auto">Be64</code></td>
+<td><code dir="auto">@repr(.c)</code> 值结构体</td>
+<td>大端定宽整数封装，方法同上。</td>
+</tr>
+<tr>
+<td><code dir="auto">BitwiseCopy</code> / <code dir="auto">AnyBitPattern</code> / <code dir="auto">NoPadding</code></td>
+<td>标记 <code dir="auto">trait</code></td>
+<td>二进制布局安全契约（配合 <code dir="auto">@derive(...)</code> 使用），可通过 <code dir="auto">bitwise_copy_proof[T]()</code> 等取得零开销编译期见证。</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<div class="sl-heading-wrapper level-h2"><h2 id="常用函数与方法速查">常用函数与方法速查</h2><a class="sl-anchor-link" href="#常用函数与方法速查"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “常用函数与方法速查”</span></a></div>
+<div class="sl-heading-wrapper level-h3"><h3 id="内存管理器">内存管理器</h3><a class="sl-anchor-link" href="#内存管理器"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “内存管理器”</span></a></div>
+<table>
+<thead>
+<tr>
+<th>签名</th>
+<th>效应注解</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="auto">ArenaMgr.new(budget: i64) -> ArenaMgr</code></td>
+<td>—</td>
+<td>按字节预算创建 Arena（可失败版为 <code dir="auto">try_create(budget) -> Option[ArenaMgr]</code>）。</td>
+</tr>
+<tr>
+<td><code dir="auto">arena.used(self) -> i64</code> / <code dir="auto">live(self) -> i64</code> / <code dir="auto">limit_bytes(self) -> i64</code></td>
+<td>—</td>
+<td>查询已用字节、当前活跃对象数与预算上限。</td>
+</tr>
+<tr>
+<td><code dir="auto">BudgetArenaMgr.new(limit_bytes: i64) -> BudgetArenaMgr</code></td>
+<td>—</td>
+<td>创建带硬预算的 Arena；支持 <code dir="auto">with_id(pool_id, limit_bytes)</code>。</td>
+</tr>
+<tr>
+<td><code dir="auto">ba.alloc_fast_64(self, size: i64, align: i64) -> i64</code></td>
+<td><code dir="auto">@inline(always)</code> <code dir="auto">@no_suspend</code></td>
+<td>64 位对齐快速分配路径。</td>
+</tr>
+<tr>
+<td><code dir="auto">QuotaArenaMgr.new(limit_bytes: i64) -> QuotaArenaMgr</code></td>
+<td>—</td>
+<td>创建配额 Arena；<code dir="auto">quota_exceeded_count()</code> 记录超限次数。</td>
+</tr>
+<tr>
+<td><code dir="auto">PoolMgr.new(slot_size: i64, slot_count: i64) -> PoolMgr</code></td>
+<td>—</td>
+<td>创建定长池；<code dir="auto">alloc_slot() -> i64</code> 与 <code dir="auto">free_slot(pointer: i64) -> bool</code> 均标注 <code dir="auto">@no_suspend</code>。</td>
+</tr>
+<tr>
+<td><code dir="auto">GenPool64Mgr.new(slot_size: i64, slot_count: i64) -> GenPool64Mgr</code></td>
+<td>—</td>
+<td>创建带 64 位代际防护的定长池。</td>
+</tr>
+<tr>
+<td><code dir="auto">alloc_typed_fast[T, Mgr: MemManager](mgr: Mgr) -> i64</code></td>
+<td><code dir="auto">@inline(always)</code></td>
+<td>按类型 <code dir="auto">T</code> 的尺寸与对齐从指定管理器快速分配。</td>
+</tr>
+</tbody>
+</table>
+<div class="sl-heading-wrapper level-h3"><h3 id="bufferbuilderblock-与-sharedbuffer"><code dir="auto">BufferBuilder</code>、<code dir="auto">Block</code> 与 <code dir="auto">SharedBuffer</code></h3><a class="sl-anchor-link" href="#bufferbuilderblock-与-sharedbuffer"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “BufferBuilder、Block 与 SharedBuffer”</span></a></div>
+<table>
+<thead>
+<tr>
+<th>签名</th>
+<th>效应注解</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="auto">is_valid_block_alignment(align: i64) -> bool</code></td>
+<td><code dir="auto">@pure</code> <code dir="auto">@no_alloc</code> <code dir="auto">@no_suspend</code></td>
+<td>校验块对齐要求是否为合法的 2 的幂。</td>
+</tr>
+<tr>
+<td><code dir="auto">BufferBuilder[T].new(capacity: i64, alignment: i64) -> Result[BufferBuilder[T], BlockErr]</code></td>
+<td>—</td>
+<td>创建容量与对齐固定的构建器（另有 <code dir="auto">with_ids(alloc_id, owner_pool_id, capacity, alignment)</code>）。</td>
+</tr>
+<tr>
+<td><code dir="auto">builder.write_next(mut self, move value: T) -> Result[void, BlockErr]</code></td>
+<td>—</td>
+<td>顺序写入下一个槽位，满容返回 <code dir="auto">Err(BlockErr.CapacityFull)</code>。</td>
+</tr>
+<tr>
+<td><code dir="auto">builder.finish(move self) -> Result[Block[T], BlockErr]</code></td>
+<td>—</td>
+<td>若所有槽位均已初始化则提交为 <code dir="auto">Block[T]</code>，否则返回 <code dir="auto">Err(BlockErr.IncompleteInit)</code>。</td>
+</tr>
+<tr>
+<td><code dir="auto">block.freeze(move self) -> Result[SharedBuffer[T], BlockErr]</code></td>
+<td>—</td>
+<td>将唯一块冻结为可跨任务共享的只读 <code dir="auto">SharedBuffer[T]</code>。</td>
+</tr>
+<tr>
+<td><code dir="auto">shared.retain(self) -> SharedBuffer[T]</code></td>
+<td>—</td>
+<td>增加引用计数并返回新的共享视图句柄。</td>
+</tr>
+<tr>
+<td><code dir="auto">shared.slice(self, offset: i64, length: i64) -> Result[SharedBuffer[T], BlockErr]</code></td>
+<td>—</td>
+<td>零拷贝子切片，共享底层控制块生命周期。</td>
+</tr>
+<tr>
+<td><code dir="auto">shared.try_thaw(move self) -> Result[Block[T], SharedBuffer[T]]</code></td>
+<td>—</td>
+<td>仅当唯一引用且未子切片时解冻回 <code dir="auto">Block[T]</code>；否则把原 <code dir="auto">SharedBuffer[T]</code> 完整归还给调用方。</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<div class="sl-heading-wrapper level-h2"><h2 id="实战代码范例">实战代码范例</h2><a class="sl-anchor-link" href="#实战代码范例"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “实战代码范例”</span></a></div>
+<div class="sl-heading-wrapper level-h3"><h3 id="范例-1arenamgr-作用域与绑定容器">范例 1：<code dir="auto">ArenaMgr</code> 作用域与绑定容器</h3><a class="sl-anchor-link" href="#范例-1arenamgr-作用域与绑定容器"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “范例 1：ArenaMgr 作用域与绑定容器”</span></a></div>
+<div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="kova"><code><div class="ec-line"><div class="code"><span style="--0:#F97583;--1:#BF3441">package</span><span style="--0:#E1E4E8;--1:#24292E"> demo.mem_arena</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#F97583;--1:#BF3441">import</span><span style="--0:#E1E4E8;--1:#24292E"> std.collections.{</span><span style="--0:#79B8FF;--1:#005CC5">Vec</span><span style="--0:#E1E4E8;--1:#24292E">}</span></div></div><div class="ec-line"><div class="code"><span style="--0:#F97583;--1:#BF3441">import</span><span style="--0:#E1E4E8;--1:#24292E"> std.mem.{</span><span style="--0:#79B8FF;--1:#005CC5">ArenaMgr</span><span style="--0:#E1E4E8;--1:#24292E">}</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#F97583;--1:#BF3441">pub</span><span style="--0:#E1E4E8;--1:#24292E"> </span><span style="--0:#F97583;--1:#BF3441">fn</span><span style="--0:#E1E4E8;--1:#24292E"> </span><span style="--0:#B392F0;--1:#6F42C1">sum_in_arena</span><span style="--0:#E1E4E8;--1:#24292E">(limit: </span><span style="--0:#F97583;--1:#BF3441">i64</span><span style="--0:#E1E4E8;--1:#24292E">) </span><span style="--0:#F97583;--1:#BF3441">-></span><span style="--0:#E1E4E8;--1:#24292E"> </span><span style="--0:#F97583;--1:#BF3441">i64</span><span style="--0:#E1E4E8;--1:#24292E"> {</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#F97583;--1:#BF3441">let</span><span style="--0:#E1E4E8;--1:#24292E"> arena </span><span style="--0:#F97583;--1:#BF3441">=</span><span style="--0:#E1E4E8;--1:#24292E"> </span><span style="--0:#79B8FF;--1:#005CC5">ArenaMgr</span><span style="--0:#E1E4E8;--1:#24292E">.</span><span style="--0:#F97583;--1:#BF3441">new</span><span style="--0:#E1E4E8;--1:#24292E">(</span><span style="--0:#79B8FF;--1:#005CC5">64</span><span style="--0:#E1E4E8;--1:#24292E"> </span><span style="--0:#F97583;--1:#BF3441">*</span><span style="--0:#E1E4E8;--1:#24292E"> </span><span style="--0:#79B8FF;--1:#005CC5">1024</span><span style="--0:#E1E4E8;--1:#24292E">)</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#F97583;--1:#BF3441">defer</span><span style="--0:#E1E4E8;--1:#24292E"> arena.</span><span style="--0:#B392F0;--1:#6F42C1">destroy</span><span style="--0:#E1E4E8;--1:#24292E">()</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#F97583;--1:#BF3441">let</span><span style="--0:#E1E4E8;--1:#24292E"> </span><span style="--0:#F97583;--1:#BF3441">mut</span><span style="--0:#E1E4E8;--1:#24292E"> scratch </span><span style="--0:#F97583;--1:#BF3441">=</span><span style="--0:#E1E4E8;--1:#24292E"> </span><span style="--0:#79B8FF;--1:#005CC5">Vec</span><span style="--0:#E1E4E8;--1:#24292E">[</span><span style="--0:#F97583;--1:#BF3441">i64</span><span style="--0:#E1E4E8;--1:#24292E">].</span><span style="--0:#B392F0;--1:#6F42C1">with_capacity_in</span><span style="--0:#E1E4E8;--1:#24292E">(limit, arena)</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#F97583;--1:#BF3441">defer</span><span style="--0:#E1E4E8;--1:#24292E"> scratch.</span><span style="--0:#B392F0;--1:#6F42C1">destroy</span><span style="--0:#E1E4E8;--1:#24292E">()</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#F97583;--1:#BF3441">let</span><span style="--0:#E1E4E8;--1:#24292E"> </span><span style="--0:#F97583;--1:#BF3441">mut</span><span style="--0:#E1E4E8;--1:#24292E"> i: </span><span style="--0:#F97583;--1:#BF3441">i64</span><span style="--0:#E1E4E8;--1:#24292E"> </span><span style="--0:#F97583;--1:#BF3441">=</span><span style="--0:#E1E4E8;--1:#24292E"> </span><span style="--0:#79B8FF;--1:#005CC5">0</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#F97583;--1:#BF3441">while</span><span style="--0:#E1E4E8;--1:#24292E"> i </span><span style="--0:#F97583;--1:#BF3441">&#x3C;</span><span style="--0:#E1E4E8;--1:#24292E"> limit {</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#E1E4E8;--1:#24292E">        </span></span><span style="--0:#E1E4E8;--1:#24292E">scratch.</span><span style="--0:#B392F0;--1:#6F42C1">push</span><span style="--0:#E1E4E8;--1:#24292E">(i </span><span style="--0:#F97583;--1:#BF3441">*</span><span style="--0:#E1E4E8;--1:#24292E"> </span><span style="--0:#79B8FF;--1:#005CC5">2</span><span style="--0:#E1E4E8;--1:#24292E">)</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#E1E4E8;--1:#24292E">        </span></span><span style="--0:#E1E4E8;--1:#24292E">i </span><span style="--0:#F97583;--1:#BF3441">+=</span><span style="--0:#E1E4E8;--1:#24292E"> </span><span style="--0:#79B8FF;--1:#005CC5">1</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#E1E4E8;--1:#24292E">    </span></span><span style="--0:#E1E4E8;--1:#24292E">}</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#F97583;--1:#BF3441">let</span><span style="--0:#E1E4E8;--1:#24292E"> </span><span style="--0:#F97583;--1:#BF3441">mut</span><span style="--0:#E1E4E8;--1:#24292E"> total: </span><span style="--0:#F97583;--1:#BF3441">i64</span><span style="--0:#E1E4E8;--1:#24292E"> </span><span style="--0:#F97583;--1:#BF3441">=</span><span style="--0:#E1E4E8;--1:#24292E"> </span><span style="--0:#79B8FF;--1:#005CC5">0</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#F97583;--1:#BF3441">for</span><span style="--0:#E1E4E8;--1:#24292E"> item </span><span style="--0:#F97583;--1:#BF3441">in</span><span style="--0:#E1E4E8;--1:#24292E"> scratch.</span><span style="--0:#B392F0;--1:#6F42C1">as_slice</span><span style="--0:#E1E4E8;--1:#24292E">() {</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#E1E4E8;--1:#24292E">        </span></span><span style="--0:#E1E4E8;--1:#24292E">total </span><span style="--0:#F97583;--1:#BF3441">+=</span><span style="--0:#E1E4E8;--1:#24292E"> item</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#E1E4E8;--1:#24292E">    </span></span><span style="--0:#E1E4E8;--1:#24292E">}</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#F97583;--1:#BF3441">return</span><span style="--0:#E1E4E8;--1:#24292E"> total</span></div></div><div class="ec-line"><div class="code"><span style="--0:#E1E4E8;--1:#24292E">}</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="package demo.mem_arenaimport std.collections.{Vec}import std.mem.{ArenaMgr}pub fn sum_in_arena(limit: i64) -> i64 {    let arena = ArenaMgr.new(64 * 1024)    defer arena.destroy()    let mut scratch = Vec[i64].with_capacity_in(limit, arena)    defer scratch.destroy()    let mut i: i64 = 0    while i < limit {        scratch.push(i * 2)        i += 1    }    let mut total: i64 = 0    for item in scratch.as_slice() {        total += item    }    return total}"><div></div></button></div></figure></div>
+<div class="sl-heading-wrapper level-h3"><h3 id="范例-2构造不可变共享块并安全子切片">范例 2：构造不可变共享块并安全子切片</h3><a class="sl-anchor-link" href="#范例-2构造不可变共享块并安全子切片"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “范例 2：构造不可变共享块并安全子切片”</span></a></div>
+<div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="kova"><code><div class="ec-line"><div class="code"><span style="--0:#F97583;--1:#BF3441">package</span><span style="--0:#E1E4E8;--1:#24292E"> demo.mem_shared_block</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#F97583;--1:#BF3441">import</span><span style="--0:#E1E4E8;--1:#24292E"> std.mem.{</span><span style="--0:#B392F0;--1:#6F42C1">BlockErr</span><span style="--0:#E1E4E8;--1:#24292E">, </span><span style="--0:#B392F0;--1:#6F42C1">BufferBuilder</span><span style="--0:#E1E4E8;--1:#24292E">, </span><span style="--0:#B392F0;--1:#6F42C1">SharedBuffer</span><span style="--0:#E1E4E8;--1:#24292E">}</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span style="--0:#F97583;--1:#BF3441">pub</span><span style="--0:#E1E4E8;--1:#24292E"> </span><span style="--0:#F97583;--1:#BF3441">fn</span><span style="--0:#E1E4E8;--1:#24292E"> </span><span style="--0:#B392F0;--1:#6F42C1">build_shared_header</span><span style="--0:#E1E4E8;--1:#24292E">() </span><span style="--0:#F97583;--1:#BF3441">-></span><span style="--0:#E1E4E8;--1:#24292E"> </span><span style="--0:#79B8FF;--1:#005CC5">Result</span><span style="--0:#E1E4E8;--1:#24292E">[</span><span style="--0:#B392F0;--1:#6F42C1">SharedBuffer</span><span style="--0:#E1E4E8;--1:#24292E">[</span><span style="--0:#F97583;--1:#BF3441">u8</span><span style="--0:#E1E4E8;--1:#24292E">], </span><span style="--0:#B392F0;--1:#6F42C1">BlockErr</span><span style="--0:#E1E4E8;--1:#24292E">] {</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#F97583;--1:#BF3441">let</span><span style="--0:#E1E4E8;--1:#24292E"> </span><span style="--0:#F97583;--1:#BF3441">mut</span><span style="--0:#E1E4E8;--1:#24292E"> builder </span><span style="--0:#F97583;--1:#BF3441">=</span><span style="--0:#E1E4E8;--1:#24292E"> </span><span style="--0:#B392F0;--1:#6F42C1">BufferBuilder</span><span style="--0:#E1E4E8;--1:#24292E">[</span><span style="--0:#F97583;--1:#BF3441">u8</span><span style="--0:#E1E4E8;--1:#24292E">].</span><span style="--0:#F97583;--1:#BF3441">new</span><span style="--0:#E1E4E8;--1:#24292E">(</span><span style="--0:#79B8FF;--1:#005CC5">4</span><span style="--0:#E1E4E8;--1:#24292E">, </span><span style="--0:#79B8FF;--1:#005CC5">16</span><span style="--0:#E1E4E8;--1:#24292E">)</span><span style="--0:#F97583;--1:#BF3441">?</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#F97583;--1:#BF3441">errdefer</span><span style="--0:#E1E4E8;--1:#24292E"> (</span><span style="--0:#F97583;--1:#BF3441">move</span><span style="--0:#E1E4E8;--1:#24292E"> builder).</span><span style="--0:#B392F0;--1:#6F42C1">destroy</span><span style="--0:#E1E4E8;--1:#24292E">()</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#E1E4E8;--1:#24292E">    </span></span><span style="--0:#E1E4E8;--1:#24292E">builder.</span><span style="--0:#B392F0;--1:#6F42C1">write_next</span><span style="--0:#E1E4E8;--1:#24292E">(</span><span style="--0:#79B8FF;--1:#005CC5">0x4B</span><span style="--0:#E1E4E8;--1:#24292E">)</span><span style="--0:#F97583;--1:#BF3441">?</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#E1E4E8;--1:#24292E">    </span></span><span style="--0:#E1E4E8;--1:#24292E">builder.</span><span style="--0:#B392F0;--1:#6F42C1">write_next</span><span style="--0:#E1E4E8;--1:#24292E">(</span><span style="--0:#79B8FF;--1:#005CC5">0x4F</span><span style="--0:#E1E4E8;--1:#24292E">)</span><span style="--0:#F97583;--1:#BF3441">?</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#E1E4E8;--1:#24292E">    </span></span><span style="--0:#E1E4E8;--1:#24292E">builder.</span><span style="--0:#B392F0;--1:#6F42C1">write_next</span><span style="--0:#E1E4E8;--1:#24292E">(</span><span style="--0:#79B8FF;--1:#005CC5">0x56</span><span style="--0:#E1E4E8;--1:#24292E">)</span><span style="--0:#F97583;--1:#BF3441">?</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#E1E4E8;--1:#24292E">    </span></span><span style="--0:#E1E4E8;--1:#24292E">builder.</span><span style="--0:#B392F0;--1:#6F42C1">write_next</span><span style="--0:#E1E4E8;--1:#24292E">(</span><span style="--0:#79B8FF;--1:#005CC5">0x41</span><span style="--0:#E1E4E8;--1:#24292E">)</span><span style="--0:#F97583;--1:#BF3441">?</span></div></div><div class="ec-line"><div class="code">
+</div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#F97583;--1:#BF3441">let</span><span style="--0:#E1E4E8;--1:#24292E"> block </span><span style="--0:#F97583;--1:#BF3441">=</span><span style="--0:#E1E4E8;--1:#24292E"> (</span><span style="--0:#F97583;--1:#BF3441">move</span><span style="--0:#E1E4E8;--1:#24292E"> builder).</span><span style="--0:#B392F0;--1:#6F42C1">finish</span><span style="--0:#E1E4E8;--1:#24292E">()</span><span style="--0:#F97583;--1:#BF3441">?</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#F97583;--1:#BF3441">let</span><span style="--0:#E1E4E8;--1:#24292E"> shared </span><span style="--0:#F97583;--1:#BF3441">=</span><span style="--0:#E1E4E8;--1:#24292E"> (</span><span style="--0:#F97583;--1:#BF3441">move</span><span style="--0:#E1E4E8;--1:#24292E"> block).</span><span style="--0:#B392F0;--1:#6F42C1">freeze</span><span style="--0:#E1E4E8;--1:#24292E">()</span><span style="--0:#F97583;--1:#BF3441">?</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#F97583;--1:#BF3441">let</span><span style="--0:#E1E4E8;--1:#24292E"> slice </span><span style="--0:#F97583;--1:#BF3441">=</span><span style="--0:#E1E4E8;--1:#24292E"> shared.</span><span style="--0:#B392F0;--1:#6F42C1">slice</span><span style="--0:#E1E4E8;--1:#24292E">(</span><span style="--0:#79B8FF;--1:#005CC5">0</span><span style="--0:#E1E4E8;--1:#24292E">, </span><span style="--0:#79B8FF;--1:#005CC5">2</span><span style="--0:#E1E4E8;--1:#24292E">)</span><span style="--0:#F97583;--1:#BF3441">?</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#E1E4E8;--1:#24292E">    </span></span><span style="--0:#E1E4E8;--1:#24292E">(</span><span style="--0:#F97583;--1:#BF3441">move</span><span style="--0:#E1E4E8;--1:#24292E"> shared).</span><span style="--0:#B392F0;--1:#6F42C1">destroy</span><span style="--0:#E1E4E8;--1:#24292E">()</span></div></div><div class="ec-line"><div class="code"><span class="indent">    </span><span style="--0:#F97583;--1:#BF3441">return</span><span style="--0:#E1E4E8;--1:#24292E"> </span><span style="--0:#85E89D;--1:#1E7734">Ok</span><span style="--0:#E1E4E8;--1:#24292E">(</span><span style="--0:#F97583;--1:#BF3441">move</span><span style="--0:#E1E4E8;--1:#24292E"> slice)</span></div></div><div class="ec-line"><div class="code"><span style="--0:#E1E4E8;--1:#24292E">}</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="package demo.mem_shared_blockimport std.mem.{BlockErr, BufferBuilder, SharedBuffer}pub fn build_shared_header() -> Result[SharedBuffer[u8], BlockErr] {    let mut builder = BufferBuilder[u8].new(4, 16)?    errdefer (move builder).destroy()    builder.write_next(0x4B)?    builder.write_next(0x4F)?    builder.write_next(0x56)?    builder.write_next(0x41)?    let block = (move builder).finish()?    let shared = (move block).freeze()?    let slice = shared.slice(0, 2)?    (move shared).destroy()    return Ok(move slice)}"><div></div></button></div></figure></div>
+<hr>
+<div class="sl-heading-wrapper level-h2"><h2 id="工程注意事项与常见陷阱">工程注意事项与常见陷阱</h2><a class="sl-anchor-link" href="#工程注意事项与常见陷阱"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “工程注意事项与常见陷阱”</span></a></div>
+<ol>
+<li><strong>严格遵守 LIFO 销毁顺序</strong>：使用 <code dir="auto">Vec.new_in(arena)</code> 时，必须先声明 <code dir="auto">let arena = ...; defer arena.destroy()</code>，再声明容器并 <code dir="auto">defer container.destroy()</code>，确保容器先于底层管理器销毁。</li>
+<li><strong><code dir="auto">BufferBuilder.finish</code> 要求写满全部容量</strong>：<code dir="auto">finish(move self)</code> 会检查 <code dir="auto">initialized_len == capacity</code>，未写满将返回 <code dir="auto">BlockErr.IncompleteInit</code>；若写入中途失败，请确保对未消费的 <code dir="auto">builder</code> 调用 <code dir="auto">destroy()</code>。</li>
+<li><strong><code dir="auto">SharedBuffer.try_thaw</code> 不会丢弃句柄</strong>：解冻失败（例如存在其他引用或它是一个子切片）时，<code dir="auto">Err(shared)</code> 会把原 <code dir="auto">SharedBuffer[T]</code> 退回给你，切勿忘记在 <code dir="auto">Err</code> 分支里释放它。</li>
+<li><strong><code dir="auto">FrozenVersionSlot</code> 与并发发布</strong>：<code dir="auto">FrozenVersionSlot.publish</code> 不允许未串行化的并发发布冲突（返回 <code dir="auto">ConcurrentPublishRejected</code>），且在旧租约全部 <code dir="auto">release()</code> 前新发布需受 <code dir="auto">budget_limit_bytes</code> 约束（超限时返回 <code dir="auto">BudgetBackpressure</code>）。</li>
+</ol> </div> <footer class="sl-flex astro-3yyafb3n"> <div class="meta sl-flex astro-3yyafb3n">   </div> <div class="pagination-links print:hidden astro-u2l5gyhi" dir="ltr"> <a href="/preview/zh-cn/std/alloc/" rel="prev" class="astro-u2l5gyhi"> <svg aria-hidden="true" class="astro-u2l5gyhi astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;"><path d="M17 11H9.41l3.3-3.29a1.004 1.004 0 1 0-1.42-1.42l-5 5a1 1 0 0 0-.21.33 1 1 0 0 0 0 .76 1 1 0 0 0 .21.33l5 5a1.002 1.002 0 0 0 1.639-.325 1 1 0 0 0-.219-1.095L9.41 13H17a1 1 0 0 0 0-2Z"/></svg> <span class="astro-u2l5gyhi"> 上一页 <br class="astro-u2l5gyhi"> <span class="link-title astro-u2l5gyhi">std.alloc</span> </span> </a> <a href="/preview/zh-cn/std/bytes/" rel="next" class="astro-u2l5gyhi"> <svg aria-hidden="true" class="astro-u2l5gyhi astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;"><path d="M17.92 11.62a1.001 1.001 0 0 0-.21-.33l-5-5a1.003 1.003 0 1 0-1.42 1.42l3.3 3.29H7a1 1 0 0 0 0 2h7.59l-3.3 3.29a1.002 1.002 0 0 0 .325 1.639 1 1 0 0 0 1.095-.219l5-5a1 1 0 0 0 .21-.33 1 1 0 0 0 0-.76Z"/></svg> <span class="astro-u2l5gyhi"> 下一页 <br class="astro-u2l5gyhi"> <span class="link-title astro-u2l5gyhi">std.bytes</span> </span> </a> </div>   </footer>  </div> </div>   </main> </div> </div>  </div> </div>  </body></html>
