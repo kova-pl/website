@@ -236,7 +236,7 @@ mobile-starlight-toc .dropdown a[aria-current=true]{background:var(--wash);color
 .sl-markdown-content h3{font-size:1.06rem;font-weight:650;margin-block:22px 8px;letter-spacing:-.015em}
 .sl-markdown-content h4{font:600 12.5px/1.4 Jet,Inter,monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-block:18px 6px}
 .sl-markdown-content :is(h2,h3,h4) code{background:color-mix(in srgb,var(--panel) 85%,transparent);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font:600 .86em/1.35 Jet,monospace;color:var(--code)}
-.sl-markdown-content p>code,.sl-markdown-content li>code{background:color-mix(in srgb,var(--panel) 85%,transparent);border:1px solid color-mix(in srgb,var(--line) 90%,transparent);border-radius:3px;padding:1px 5px;font:13px/1.45 Jet,monospace;color:var(--code);overflow-wrap:break-word;word-break:normal}
+.sl-markdown-content :is(p,li,blockquote) code{background:color-mix(in srgb,var(--panel) 85%,transparent);border:1px solid color-mix(in srgb,var(--line) 90%,transparent);border-radius:3px;padding:1px 5px;font:13px/1.45 Jet,monospace;color:var(--code);overflow-wrap:break-word;word-break:normal}
 .sl-markdown-content td>code{background:color-mix(in srgb,var(--code) 8%,transparent);border:0;border-radius:3px;padding:1px 5px;font:12.5px/1.45 Jet,monospace;color:var(--code);overflow-wrap:break-word;word-break:normal}
 .sl-markdown-content :is(ul,ol){padding-inline-start:1.35rem;margin-block:8px 14px}
 .sl-markdown-content li+li{margin-top:.32rem}
