@@ -9,7 +9,7 @@ try {
   const repo=process.env.DOCS_DIR || work
   const git=(...args)=>execFileSync('git',['-C',repo,...args])
   if(!process.env.DOCS_DIR){
-    git('init','-q')
+    git('init','-q',...(revision.length===64?['--object-format=sha256']:[]))
     git('fetch','--depth=1','https://github.com/kova-pl/docs.git',revision)
   }
   const prefix='src/content/docs/zh-cn/'

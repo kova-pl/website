@@ -401,6 +401,7 @@ mobile-starlight-toc .dropdown a[aria-current=true]{background:var(--wash);color
  .tsdoc-row{grid-template-columns:1fr;gap:4px}
 }
 .explore{display:flex;gap:12px 30px;flex-wrap:wrap;margin-top:32px;padding-top:20px;border-top:1px solid var(--line)}
+.landing-explore{padding:22px 0;border-bottom:1px solid var(--line)}.landing-explore .explore{margin-top:0;padding-top:0;border-top:0}
 .explore a{color:var(--ink);font-size:15px;padding:7px 0;display:inline-flex;gap:9px;align-items:center}
 .explore a:hover{color:var(--link);text-decoration:none}
 .explore a svg,.actions svg{width:16px;height:16px;transition:transform .18s}
