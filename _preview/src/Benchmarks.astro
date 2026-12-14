@@ -13,7 +13,7 @@ interface LocalizedText {
 }
 
 interface TrackRow {
-  lang: 'kova' | 'rust' | 'go' | 'zig' | 'node' | string
+  lang: 'kova' | 'rust' | 'go' | string
   label: string
   status: 'measured' | 'pending_spot_run' | string
   median: number | null
@@ -44,11 +44,16 @@ const loc = (t: LocalizedText) => (zh ? t.zh : t.en)
 
 const cards = receipt.cards as BenchCard[]
 const trackOrder: TrackId[] = ['idiomatic', 'safe-tuned']
-const tc = receipt.environment.toolchains
+const tc = receipt.environment.toolchains as Record<string, string>
+const tcSummary = [
+  tc.kova ? `Kova ${tc.kova}` : null,
+  tc.rust ? `Rust ${tc.rust}` : null,
+  tc.go ? `Go ${tc.go}` : null
+].filter(Boolean).join(' · ')
 
 function fmtMetric(val: number, unit: string): string {
   if (unit === 'ns/op') return val.toFixed(2)
-  return val >= 100 ? val.toFixed(1) : val.toFixed(1)
+  return val >= 100 ? val.toFixed(1) : val.toFixed(2)
 }
 
 function prepareRows(rows: TrackRow[], lowerIsBetter: boolean) {
@@ -177,7 +182,7 @@ const capTuned = tr('Arena / Pool reuse · 0 unsafe', 'Arena / 缓冲池复用 �
         class:list={{ active: idx === 0 }}
         data-card-btn={card.id}
       >
-        <em>0{idx + 1}</em>
+        <em>{String(idx + 1).padStart(2, '0')}</em>
         <span>{loc(card.title)}</span>
       </button>
     ))}
@@ -203,7 +208,7 @@ const capTuned = tr('Arena / Pool reuse · 0 unsafe', 'Arena / 缓冲池复用 �
         </div>
         <div class="card-legend" aria-hidden="true">
           <span><b class="sw-kova"></b>Kova {receipt.kova_version}</span>
-          <span><b class="sw-peer"></b>{tr('Peer runtime', '对照语言')}</span>
+          <span><b class="sw-peer"></b>{tr('Rust / Go', 'Rust / Go 对照')}</span>
           <span class="sw-ci">├─┼─┤ 95% CI</span>
         </div>
       </header>
@@ -322,11 +327,11 @@ const capTuned = tr('Arena / Pool reuse · 0 unsafe', 'Arena / 缓冲池复用 �
         </div>
         <div class="receipt-foot">
           <span class="receipt-locks">
-            Rust {tc.rust} · Go {tc.go} · Zig {tc.zig} · Node {tc.node}
+            {tcSummary}
           </span>
           <div class="receipt-links">
             <a href={card.source_url} target="_blank" rel="noopener">
-              {tr('View 5-Lang Source →', '查看 5 语言源码 →')}
+              {tr('View Workload Source →', '查看基准源码 →')}
             </a>
             <a href={charterUrl} target="_blank" rel="noopener">
               {tr('Fairness Charter & Reproduce →', '公平宪章与复现指南 →')}
@@ -442,7 +447,7 @@ const capTuned = tr('Arena / Pool reuse · 0 unsafe', 'Arena / 缓冲池复用 �
     border-radius: 5px;
   }
 
-  /* 5 Scenario Tabs matching theme.css .tabs button */
+  /* Scenario Tabs matching theme.css .tabs button */
   .bench-tabs {
     display: flex;
     align-items: center;
@@ -563,7 +568,7 @@ const capTuned = tr('Arena / Pool reuse · 0 unsafe', 'Arena / 缓冲池复用 �
     color: var(--ink);
   }
 
-  /* 5-Language Bar Rows */
+  /* Systems-Language Bar Rows (Kova vs Rust vs Go) */
   .track-rows {
     display: flex;
     flex-direction: column;
