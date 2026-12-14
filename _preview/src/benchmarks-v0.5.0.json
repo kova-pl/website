@@ -1,0 +1,624 @@
+{
+  "schema": "kova.website_benchmarks.v1",
+  "kova_version": "0.5.0",
+  "kova_commit": "c553379",
+  "generated_at": "2026-12-14T04:23:12Z",
+  "environment": {
+    "mode": "local-xeon-2vcpu · 5-round ABBA (GCP c3-standard-8 5-lang spot pending)",
+    "host": "Linux 6.12.105+ x86_64 · Intel Xeon Platinum 8481C (2 vCPU)",
+    "toolchains": {
+      "kova": "0.5.0-breaking (c553379)",
+      "rust": "1.96.1 (sha256:d29ccb15)",
+      "go": "1.27.3 (sha256:65efbc80)",
+      "zig": "0.17.1 (sha256:3581863e)",
+      "node": "22.23.5 (local) · 24.12.0 (lock)"
+    }
+  },
+  "cards": [
+    {
+      "id": "parallel-worktrees",
+      "shard": "t0-compiler-build",
+      "unit": "ms",
+      "lower_is_better": true,
+      "title": {
+        "en": "Parallel Worktrees & 2nd Build",
+        "zh": "并行 Worktree 与二次构建"
+      },
+      "subtitle": {
+        "en": "50-package diamond DAG leaf-body edit across two worktrees sharing a global content-addressed cache (oracle 58944 → 58994).",
+        "zh": "50 包菱形依赖图在共享全局 CAS 缓存的两个并行 Worktree 上完成叶节点修改与二次原生构建（校验和 58944 → 58994）。"
+      },
+      "metric_label": {
+        "en": "2nd-build leaf-edit wall time · ms (lower is better)",
+        "zh": "叶节点修改二次构建耗时 · ms（越低越好）"
+      },
+      "secondary_note": {
+        "en": "Kova performs full -O3 LLVM native codegen + lld linking into a 163.8 KiB .text binary while writing only 0.26 MB to the shared CAS; Node.js skips AOT native compilation and executes 50 ESM files directly in V8. Native AOT peers (Rust/Go/Zig) run on the multi-VM c3-standard-8 matrix.",
+        "zh": "Kova 执行完整 -O3 原生代码生成与 lld 链接（产物 .text 仅 163.8 KiB，共享 CAS 增量写盘仅 0.26 MB）；Node.js 无原生 AOT 编译阶段，由 V8 直接加载 50 个 ESM 模块。Rust / Go / Zig 原生编译横向对比将在 GCP c3-standard-8 矩阵补齐。"
+      },
+      "source_url": "https://github.com/kova-pl/benchmarks/tree/main/workloads/t0-compiler-build",
+      "tracks": {
+        "idiomatic": [
+          {
+            "lang": "kova",
+            "label": "Kova 0.5.0",
+            "status": "measured",
+            "median": 1347.3,
+            "ci95": [
+              1310.5,
+              1361.3
+            ],
+            "aux": "0.26 MB CAS write · 163.8 KiB .text · 213.3 MiB RSS"
+          },
+          {
+            "lang": "rust",
+            "label": "Rust 1.96.1",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · -C opt-level=3 -C lto=thin · #![forbid(unsafe_code)]"
+          },
+          {
+            "lang": "go",
+            "label": "Go 1.27.3",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · go build -trimpath · 0 unsafe / 0 cgo"
+          },
+          {
+            "lang": "zig",
+            "label": "Zig 0.17.1",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · -O ReleaseSafe · runtime bounds checks on"
+          },
+          {
+            "lang": "node",
+            "label": "Node.js 22.23",
+            "status": "measured",
+            "median": 45.4,
+            "ci95": [
+              39.6,
+              47.8
+            ],
+            "aux": "JIT/ESM reload (no AOT link) · 48.0 MiB RSS"
+          }
+        ],
+        "safe-tuned": [
+          {
+            "lang": "kova",
+            "label": "Kova 0.5.0",
+            "status": "measured",
+            "median": 1316.8,
+            "ci95": [
+              1293.3,
+              1342.7
+            ],
+            "aux": "pre-warmed worktree CAS · 0.26 MB write · 163.8 KiB .text"
+          },
+          {
+            "lang": "rust",
+            "label": "Rust 1.96.1",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · -C opt-level=3 -C lto=thin · #![forbid(unsafe_code)]"
+          },
+          {
+            "lang": "go",
+            "label": "Go 1.27.3",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · go build -trimpath · 0 unsafe / 0 cgo"
+          },
+          {
+            "lang": "zig",
+            "label": "Zig 0.17.1",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · -O ReleaseSafe · runtime bounds checks on"
+          },
+          {
+            "lang": "node",
+            "label": "Node.js 22.23",
+            "status": "measured",
+            "median": 41.3,
+            "ci95": [
+              39.4,
+              44.2
+            ],
+            "aux": "JIT/ESM reload (no AOT link) · 48.0 MiB RSS"
+          }
+        ]
+      }
+    },
+    {
+      "id": "modal-memory",
+      "shard": "t1a-modal-alloc",
+      "unit": "ms",
+      "lower_is_better": true,
+      "title": {
+        "en": "Zero-GC Modal Memory",
+        "zh": "无 GC 模态内存"
+      },
+      "subtitle": {
+        "en": "16 MiB MutIsland → O(1) FrozenIsland catalog promotion + 20,000 requests with generational SlotMap ABA guards (oracle 632472800206892017).",
+        "zh": "16 MiB MutIsland → O(1) FrozenIsland 只读快照晋升 + 20,000 次请求与分代 SlotMap ABA 防护（校验和 632472800206892017）。"
+      },
+      "metric_label": {
+        "en": "End-to-end 20k-request completion · ms (lower is better)",
+        "zh": "20,000 次请求端到端完成耗时 · ms（越低越好）"
+      },
+      "secondary_note": {
+        "en": "Freezing the 65,536-node catalog keeps live reference graphs out of any tracing collector: Kova finishes 8.17× faster than idiomatic Node.js at 8.2× lower peak RSS (16.5 MiB vs 135.6 MiB), and remains 2.99× faster even when Node pre-allocates flat TypedArray slabs in Safe-Tuned.",
+        "zh": "将 65,536 节点目录冻结为 FrozenIsland 后无需任何追踪式 GC 扫描：Kova 在惯用轨比 Node.js 快 8.17×、峰值内存低 8.2×（16.5 MiB vs 135.6 MiB）；即便在容量复用轨允许 Node 预分配 TypedArray 平坦缓冲区，Kova 仍快 2.99×。"
+      },
+      "source_url": "https://github.com/kova-pl/benchmarks/tree/main/workloads/t1a-modal-alloc",
+      "tracks": {
+        "idiomatic": [
+          {
+            "lang": "kova",
+            "label": "Kova 0.5.0",
+            "status": "measured",
+            "median": 96.4,
+            "ci95": [
+              87.3,
+              101.2
+            ],
+            "aux": "16.5 MiB RSS · 0 GC pauses · 40k ABA guards · 194.2 KiB .text"
+          },
+          {
+            "lang": "rust",
+            "label": "Rust 1.96.1",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · -C opt-level=3 -C lto=thin · #![forbid(unsafe_code)]"
+          },
+          {
+            "lang": "go",
+            "label": "Go 1.27.3",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · go build -trimpath · 0 unsafe / 0 cgo"
+          },
+          {
+            "lang": "zig",
+            "label": "Zig 0.17.1",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · -O ReleaseSafe · runtime bounds checks on"
+          },
+          {
+            "lang": "node",
+            "label": "Node.js 22.23",
+            "status": "measured",
+            "median": 787.6,
+            "ci95": [
+              734.9,
+              818.2
+            ],
+            "aux": "135.6 MiB RSS · 831k V8 heap allocs · 40k ABA guards"
+          }
+        ],
+        "safe-tuned": [
+          {
+            "lang": "kova",
+            "label": "Kova 0.5.0",
+            "status": "measured",
+            "median": 88.8,
+            "ci95": [
+              81.2,
+              93.1
+            ],
+            "aux": "16.4 MiB RSS · hoisted ArenaMgr (8 allocs) · 0 GC pauses"
+          },
+          {
+            "lang": "rust",
+            "label": "Rust 1.96.1",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · -C opt-level=3 -C lto=thin · #![forbid(unsafe_code)]"
+          },
+          {
+            "lang": "go",
+            "label": "Go 1.27.3",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · go build -trimpath · 0 unsafe / 0 cgo"
+          },
+          {
+            "lang": "zig",
+            "label": "Zig 0.17.1",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · -O ReleaseSafe · runtime bounds checks on"
+          },
+          {
+            "lang": "node",
+            "label": "Node.js 22.23",
+            "status": "measured",
+            "median": 265.4,
+            "ci95": [
+              253.3,
+              272.1
+            ],
+            "aux": "66.7 MiB RSS · TypedArray slab reuse (12 allocs)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "compute-dispatch",
+      "shard": "t1b-dispatch-err",
+      "unit": "ns/op",
+      "lower_is_better": true,
+      "title": {
+        "en": "Compute & Value-Error Dispatch",
+        "zh": "纯计算与值错误分派"
+      },
+      "subtitle": {
+        "en": "8-phase dispatch suite (2M steps/phase): direct, generic, open/closed dyn Step, generator, task-local context, and 1% / 50% Result error branches (oracle 23838004088018624).",
+        "zh": "8 阶段分派与错误处理基准（每阶段 200 万步）：直接调用、单态泛型、开/闭世界 dyn Step、生成器、任务局部上下文及 1% / 50% Result 值错误分支（校验和 23838004088018624）。"
+      },
+      "metric_label": {
+        "en": "Composite 8-phase throughput · ns/op (lower is better)",
+        "zh": "8 阶段综合单步耗时 · ns/op（越低越好）"
+      },
+      "secondary_note": {
+        "en": "An honest v0.5.0 trade-off: Kova removed implicit dynamic Key[T] in favor of boundary-serialized std.task.Local, making per-iteration TLS reads in Idiomatic cost 51.64 ns/op (even while Kova's 1% Result error path is 2.68× faster at 5.07 ns/op vs 13.60 ns/op). Passing explicit CtxCarrier in Safe-Tuned drops Kova 8.0× to 6.47 ns/op at 7.5 MiB RSS.",
+        "zh": "如实呈现 v0.5.0 的架构取舍：v0.5.0 移除隐式动态 Key[T] 并改用边界序列化的 std.task.Local，因此惯用轨在紧循环内高频读取 Local 耗时 51.64 ns/op（但 1% Result 值错误路径仅 5.07 ns/op，比 Node 快 2.68× 且仅 8 次分配 vs 800 万次）；切换至容量复用轨显式传递 CtxCarrier 后，Kova 骤降 8.0× 至 6.47 ns/op，峰值内存仅 7.5 MiB。"
+      },
+      "source_url": "https://github.com/kova-pl/benchmarks/tree/main/workloads/t1b-dispatch-err",
+      "tracks": {
+        "idiomatic": [
+          {
+            "lang": "kova",
+            "label": "Kova 0.5.0",
+            "status": "measured",
+            "median": 51.64,
+            "ci95": [
+              51.43,
+              51.86
+            ],
+            "aux": "1% Result err 5.07 ns/op · 8 allocs · Local[T] boundary copy"
+          },
+          {
+            "lang": "rust",
+            "label": "Rust 1.96.1",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · -C opt-level=3 -C lto=thin · #![forbid(unsafe_code)]"
+          },
+          {
+            "lang": "go",
+            "label": "Go 1.27.3",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · go build -trimpath · 0 unsafe / 0 cgo"
+          },
+          {
+            "lang": "zig",
+            "label": "Zig 0.17.1",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · -O ReleaseSafe · runtime bounds checks on"
+          },
+          {
+            "lang": "node",
+            "label": "Node.js 22.23",
+            "status": "measured",
+            "median": 7.85,
+            "ci95": [
+              7.7,
+              7.94
+            ],
+            "aux": "1% err 13.6 ns/op · 8.0M V8 object allocs · 48.9 MiB RSS"
+          }
+        ],
+        "safe-tuned": [
+          {
+            "lang": "kova",
+            "label": "Kova 0.5.0",
+            "status": "measured",
+            "median": 6.47,
+            "ci95": [
+              6.27,
+              6.67
+            ],
+            "aux": "1% Result err 4.76 ns/op · 4 allocs · 7.5 MiB RSS"
+          },
+          {
+            "lang": "rust",
+            "label": "Rust 1.96.1",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · -C opt-level=3 -C lto=thin · #![forbid(unsafe_code)]"
+          },
+          {
+            "lang": "go",
+            "label": "Go 1.27.3",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · go build -trimpath · 0 unsafe / 0 cgo"
+          },
+          {
+            "lang": "zig",
+            "label": "Zig 0.17.1",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · -O ReleaseSafe · runtime bounds checks on"
+          },
+          {
+            "lang": "node",
+            "label": "Node.js 22.23",
+            "status": "measured",
+            "median": 5.74,
+            "ci95": [
+              5.64,
+              5.78
+            ],
+            "aux": "1% err 8.75 ns/op · 8 slab allocs · 48.9 MiB RSS"
+          }
+        ]
+      }
+    },
+    {
+      "id": "json-gateway",
+      "shard": "t1c-json-text",
+      "unit": "ms",
+      "lower_is_better": true,
+      "title": {
+        "en": "JSON & Gateway Telemetry",
+        "zh": "JSON 与网关可观测税"
+      },
+      "subtitle": {
+        "en": "10,000 nested API NDJSON records × 5 rounds: std.json cursor parse, predicate filter, 7-field canonical projection, escaping, and FNV-1a 64 digest (oracle 14908833035170882605).",
+        "zh": "10,000 条嵌套网关遥测 NDJSON 记录 × 5 轮：std.json 游标解析、谓词过滤、7 字段规范投影、转义序列化与 FNV-1a 64 摘要（校验和 14908833035170882605）。"
+      },
+      "metric_label": {
+        "en": "50,000-record parse + project + serialize · ms (lower is better)",
+        "zh": "50,000 条记录解析 + 投影 + 序列化耗时 · ms（越低越好）"
+      },
+      "secondary_note": {
+        "en": "Scoped ArenaMgr + zero-DOM JsonCursor / JsonBuilder processes 2.74 MB input → 8.21 MB canonical NDJSON 2.35× faster than Node's C++-backed V8 JSON.parse/stringify while holding peak RSS to 15.3 MiB vs 108.9 MiB (7.1× smaller memory footprint).",
+        "zh": "基于作用域 ArenaMgr 与零 DOM 树分配的 JsonCursor / JsonBuilder 处理管线，比 Node 底层 C++ 驱动的 V8 JSON.parse/stringify 快 2.35×，同时将峰值 RSS 控制在 15.3 MiB（比 Node 的 108.9 MiB 低 7.1×）。"
+      },
+      "source_url": "https://github.com/kova-pl/benchmarks/tree/main/workloads/t1c-json-text",
+      "tracks": {
+        "idiomatic": [
+          {
+            "lang": "kova",
+            "label": "Kova 0.5.0",
+            "status": "measured",
+            "median": 221.1,
+            "ci95": [
+              212.6,
+              226.0
+            ],
+            "aux": "15.3 MiB RSS · 37,790 matched · 215.7 KiB .text"
+          },
+          {
+            "lang": "rust",
+            "label": "Rust 1.96.1",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · -C opt-level=3 -C lto=thin · #![forbid(unsafe_code)]"
+          },
+          {
+            "lang": "go",
+            "label": "Go 1.27.3",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · go build -trimpath · 0 unsafe / 0 cgo"
+          },
+          {
+            "lang": "zig",
+            "label": "Zig 0.17.1",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · -O ReleaseSafe · runtime bounds checks on"
+          },
+          {
+            "lang": "node",
+            "label": "Node.js 22.23",
+            "status": "measured",
+            "median": 519.4,
+            "ci95": [
+              497.6,
+              533.0
+            ],
+            "aux": "108.9 MiB RSS · V8 JSON.parse + JSON.stringify"
+          }
+        ],
+        "safe-tuned": [
+          {
+            "lang": "kova",
+            "label": "Kova 0.5.0",
+            "status": "measured",
+            "median": 218.3,
+            "ci95": [
+              214.8,
+              220.7
+            ],
+            "aux": "15.3 MiB RSS · ArenaMgr round reset · 215.7 KiB .text"
+          },
+          {
+            "lang": "rust",
+            "label": "Rust 1.96.1",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · -C opt-level=3 -C lto=thin · #![forbid(unsafe_code)]"
+          },
+          {
+            "lang": "go",
+            "label": "Go 1.27.3",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · go build -trimpath · 0 unsafe / 0 cgo"
+          },
+          {
+            "lang": "zig",
+            "label": "Zig 0.17.1",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · -O ReleaseSafe · runtime bounds checks on"
+          },
+          {
+            "lang": "node",
+            "label": "Node.js 22.23",
+            "status": "measured",
+            "median": 505.0,
+            "ci95": [
+              487.1,
+              521.4
+            ],
+            "aux": "107.3 MiB RSS · pre-sized array projection"
+          }
+        ]
+      }
+    },
+    {
+      "id": "agent-verify-loop",
+      "shard": "t0c-compiler-lsp",
+      "unit": "ms",
+      "lower_is_better": true,
+      "title": {
+        "en": "Agent & Verification Loop",
+        "zh": "Agent 与形式化验证闭环"
+      },
+      "subtitle": {
+        "en": "50-package workspace static type, affine ownership, @io effect, and @ensures contract check emitting structured kova.agent/1 JSON diagnostics.",
+        "zh": "50 包工作区全量静态类型、仿射所有权、@io 效应与 @ensures 契约校验，输出结构化 kova.agent/1 JSON 诊断闭环。"
+      },
+      "metric_label": {
+        "en": "Agent edit → check → structured diagnostic · ms (lower is better)",
+        "zh": "Agent 修改 → 静态契约检查 → 结构化诊断延迟 · ms（越低越好）"
+      },
+      "secondary_note": {
+        "en": "Node's vm.Script / --check (33.0 ms / 25.4 ms) validates JS syntax only with zero type, ownership, or effect guarantees. In ~93 ms, Kova verifies types, ownership, static effects, and @ensures contracts across 50 packages—and erases verified contracts with 0% release tax (163,078 vs 163,078 .text bytes).",
+        "zh": "Node 的 vm.Script / --check（33.0 ms / 25.4 ms）仅做 JS 语法解析，不提供任何类型、所有权或副作用保证；Kova 在约 93 ms 内完成 50 包完整类型、所有权、静态效应与 @ensures 契约证明，且在 Release 产物中实现 0% 运行期税（.text 同为精确的 163,078 字节）。"
+      },
+      "source_url": "https://github.com/kova-pl/benchmarks/tree/main/workloads/t0c-compiler-lsp",
+      "tracks": {
+        "idiomatic": [
+          {
+            "lang": "kova",
+            "label": "Kova 0.5.0",
+            "status": "measured",
+            "median": 92.9,
+            "ci95": [
+              91.2,
+              95.4
+            ],
+            "aux": "0% release tax · 50-pkg cold sema+effects · 54.6 MiB RSS"
+          },
+          {
+            "lang": "rust",
+            "label": "Rust 1.96.1",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · -C opt-level=3 -C lto=thin · #![forbid(unsafe_code)]"
+          },
+          {
+            "lang": "go",
+            "label": "Go 1.27.3",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · go build -trimpath · 0 unsafe / 0 cgo"
+          },
+          {
+            "lang": "zig",
+            "label": "Zig 0.17.1",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · -O ReleaseSafe · runtime bounds checks on"
+          },
+          {
+            "lang": "node",
+            "label": "Node.js 22.23",
+            "status": "measured",
+            "median": 33.0,
+            "ci95": [
+              30.5,
+              35.7
+            ],
+            "aux": "syntax-only parse (0 type/effect proofs) · 46.5 MiB RSS"
+          }
+        ],
+        "safe-tuned": [
+          {
+            "lang": "kova",
+            "label": "Kova 0.5.0",
+            "status": "measured",
+            "median": 97.6,
+            "ci95": [
+              94.3,
+              102.3
+            ],
+            "aux": "0% release tax · warm HFC leaf-edit kova.agent/1 · 54.6 MiB RSS"
+          },
+          {
+            "lang": "rust",
+            "label": "Rust 1.96.1",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · -C opt-level=3 -C lto=thin · #![forbid(unsafe_code)]"
+          },
+          {
+            "lang": "go",
+            "label": "Go 1.27.3",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · go build -trimpath · 0 unsafe / 0 cgo"
+          },
+          {
+            "lang": "zig",
+            "label": "Zig 0.17.1",
+            "status": "pending_spot_run",
+            "median": null,
+            "ci95": null,
+            "aux": "lock · -O ReleaseSafe · runtime bounds checks on"
+          },
+          {
+            "lang": "node",
+            "label": "Node.js 22.23",
+            "status": "measured",
+            "median": 25.4,
+            "ci95": [
+              24.2,
+              26.0
+            ],
+            "aux": "single-leaf node --check (syntax only) · 37.3 MiB RSS"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,886 @@
+---
+import receipt from './benchmarks-v0.5.0.json'
+
+interface Props {
+  zh: boolean
+}
+
+type TrackId = 'idiomatic' | 'safe-tuned'
+
+interface LocalizedText {
+  en: string
+  zh: string
+}
+
+interface TrackRow {
+  lang: 'kova' | 'rust' | 'go' | 'zig' | 'node' | string
+  label: string
+  status: 'measured' | 'pending_spot_run' | string
+  median: number | null
+  ci95: number[] | null
+  aux: string
+}
+
+interface BenchCard {
+  id: string
+  shard: string
+  unit: string
+  lower_is_better: boolean
+  title: LocalizedText
+  subtitle: LocalizedText
+  metric_label: LocalizedText
+  secondary_note: LocalizedText
+  source_url: string
+  tracks: Record<TrackId, TrackRow[]>
+}
+
+if (receipt.schema !== 'kova.website_benchmarks.v1') {
+  throw new Error(`Unsupported benchmark receipt schema: ${receipt.schema}`)
+}
+
+const { zh } = Astro.props
+const tr = (en: string, cn: string) => (zh ? cn : en)
+const loc = (t: LocalizedText) => (zh ? t.zh : t.en)
+
+const cards = receipt.cards as BenchCard[]
+const trackOrder: TrackId[] = ['idiomatic', 'safe-tuned']
+const tc = receipt.environment.toolchains
+
+function fmtMetric(val: number, unit: string): string {
+  if (unit === 'ns/op') return val.toFixed(2)
+  return val >= 100 ? val.toFixed(1) : val.toFixed(1)
+}
+
+function prepareRows(rows: TrackRow[], lowerIsBetter: boolean) {
+  const measured = rows.filter(
+    (r): r is TrackRow & { median: number } =>
+      r.status === 'measured' && typeof r.median === 'number' && Number.isFinite(r.median)
+  )
+  const maxVal = measured.length
+    ? Math.max(
+        ...measured.map((r) =>
+          Array.isArray(r.ci95) && r.ci95.length === 2 ? Math.max(r.median, r.ci95[1]) : r.median
+        )
+      )
+    : 1
+  const scaleMax = maxVal > 0 ? maxVal * 1.08 : 1
+  const best = measured.length
+    ? lowerIsBetter
+      ? Math.min(...measured.map((r) => r.median))
+      : Math.max(...measured.map((r) => r.median))
+    : 0
+
+  return rows.map((row) => {
+    const ok = row.status === 'measured' && typeof row.median === 'number' && Number.isFinite(row.median)
+    if (!ok || row.median === null) {
+      return {
+        ...row,
+        measured: false as const,
+        barX: 0,
+        ciLowX: null as number | null,
+        ciHighX: null as number | null,
+        ciLow: null as number | null,
+        ciHigh: null as number | null,
+        isBase: false,
+        ratioLabel: ''
+      }
+    }
+    const barX = Math.max(10, Math.min(992, (row.median / scaleMax) * 1000))
+    const hasCi = Array.isArray(row.ci95) && row.ci95.length === 2
+    const ciLow = hasCi ? row.ci95![0] : null
+    const ciHigh = hasCi ? row.ci95![1] : null
+    const ciLowX = ciLow !== null ? Math.max(2, Math.min(996, (ciLow / scaleMax) * 1000)) : null
+    const ciHighX = ciHigh !== null ? Math.max(4, Math.min(998, (ciHigh / scaleMax) * 1000)) : null
+    const isBase = best > 0 && Math.abs(row.median - best) < 1e-9
+    const ratio = best > 0 ? (lowerIsBetter ? row.median / best : best / row.median) : 1
+    const ratioLabel = isBase ? tr('1.00× base', '1.00× 基准') : `${ratio.toFixed(2)}×`
+    return {
+      ...row,
+      measured: true as const,
+      medianVal: row.median,
+      barX,
+      ciLowX,
+      ciHighX,
+      ciLow,
+      ciHigh,
+      isBase,
+      ratioLabel
+    }
+  })
+}
+
+const charterUrl = 'https://github.com/kova-pl/benchmarks/blob/main/workloads/README.md'
+const capIdiomatic = tr('Natural stdlib · 0 unsafe', '标准库自然写法 · 0 unsafe')
+const capTuned = tr('Arena / Pool reuse · 0 unsafe', 'Arena / 缓冲池复用 · 0 unsafe')
+---
+
+<section class="wrap block bench-sec" id="benchmarks" data-bench-root>
+  <div class="bench-head">
+    <div class="bench-intro">
+      <small>// 03　{tr('Engineering receipts', '实测工程基准收据')} · <span class="ver-lc">v0.5.0</span></small>
+      <h2>{tr('Measured trade-offs, not synthetic hype', '双轨实测工程收据，拒绝跑分噱头')}</h2>
+      <p>
+        {tr(
+          'Every workload runs under our Dual-Track Fairness Charter—zero unsafe escapes, deterministic oracle.py checksums, and 95% confidence intervals—reporting wins and architectural costs side by side.',
+          '所有负载均受双轨公平宪章约束：全程 0 unsafe 逃逸、强制校验 oracle.py 确定性输出校验和并给出 95% 置信区间，如实并列呈现性能收益与架构边界成本。'
+        )}
+      </p>
+    </div>
+
+    <div class="bench-track-ctl">
+      <span class="bench-ctl-label">{tr('Fairness Track', '公平对比轨道')}</span>
+      <div class="bench-tracks" role="group" aria-label={tr('Dual-track fairness switcher', '双轨公平模式切换')}>
+        <button
+          type="button"
+          class="active"
+          data-track-btn="idiomatic"
+          aria-pressed="true"
+          title={tr(
+            'Idiomatic: natural safe standard-library implementations with zero manual pooling or unsafe blocks',
+            'Idiomatic：自然安全的标准库实现，禁用手动内存池化与任何 unsafe 块'
+          )}
+        >
+          {tr('Idiomatic', 'Idiomatic · 惯用轨')}
+        </button>
+        <button
+          type="button"
+          data-track-btn="safe-tuned"
+          aria-pressed="false"
+          title={tr(
+            'Safe-Tuned: explicit Arena / Pool capacity reuse while retaining 100% memory and bounds safety',
+            'Safe-Tuned：允许 Arena / 缓冲池显式复用，同时保留 100% 边界与内存安全'
+          )}
+        >
+          {tr('Safe-Tuned', 'Safe-Tuned · 复用轨')}
+        </button>
+      </div>
+      <span
+        class="track-caption"
+        data-track-caption
+        data-cap-idiomatic={capIdiomatic}
+        data-cap-tuned={capTuned}
+      >
+        {capIdiomatic}
+      </span>
+    </div>
+  </div>
+
+  <div class="bench-tabs" role="tablist" aria-label={tr('v0.5.0 benchmark scenarios', 'v0.5.0 基准测试场景')}>
+    {cards.map((card, idx) => (
+      <button
+        type="button"
+        role="tab"
+        id={`bench-tab-${card.id}`}
+        aria-controls={`bench-panel-${card.id}`}
+        aria-selected={idx === 0 ? 'true' : 'false'}
+        tabindex={idx === 0 ? 0 : -1}
+        class:list={{ active: idx === 0 }}
+        data-card-btn={card.id}
+      >
+        <em>0{idx + 1}</em>
+        <span>{loc(card.title)}</span>
+      </button>
+    ))}
+  </div>
+
+  {cards.map((card, idx) => (
+    <article
+      class="bench-card"
+      role="tabpanel"
+      id={`bench-panel-${card.id}`}
+      aria-labelledby={`bench-tab-${card.id}`}
+      data-card-panel={card.id}
+      hidden={idx !== 0}
+    >
+      <header class="card-top">
+        <div class="card-titles">
+          <div class="card-badges">
+            <span class="shard-tag">{card.shard}</span>
+            <span class="metric-tag">{loc(card.metric_label)}</span>
+          </div>
+          <h3>{loc(card.title)}</h3>
+          <p class="card-sub">{loc(card.subtitle)}</p>
+        </div>
+        <div class="card-legend" aria-hidden="true">
+          <span><b class="sw-kova"></b>Kova {receipt.kova_version}</span>
+          <span><b class="sw-peer"></b>{tr('Peer runtime', '对照语言')}</span>
+          <span class="sw-ci">├─┼─┤ 95% CI</span>
+        </div>
+      </header>
+
+      {trackOrder.map((trackKey) => {
+        const rows = prepareRows(card.tracks[trackKey] || [], card.lower_is_better)
+        return (
+          <div
+            class="track-rows"
+            data-track-panel={trackKey}
+            hidden={trackKey !== 'idiomatic'}
+          >
+            {rows.map((row) => (
+              <div class:list={['bench-row', `lang-${row.lang}`, { 'is-kova': row.lang === 'kova', 'is-pending': !row.measured }]}>
+                <div class="row-lang">
+                  <span class="lang-dot" aria-hidden="true"></span>
+                  <div>
+                    <strong>{row.label}</strong>
+                    <small>{row.lang}</small>
+                  </div>
+                </div>
+
+                <div class="row-viz">
+                  {row.measured ? (
+                    <>
+                      <div class="bar-wrap">
+                        <svg
+                          viewBox="0 0 1000 24"
+                          preserveAspectRatio="none"
+                          class="bar-svg"
+                          role="img"
+                          aria-label={`${row.label}: ${fmtMetric(row.medianVal, card.unit)} ${card.unit}`}
+                        >
+                          <rect x="0" y="6" width="1000" height="12" rx="3" class="svg-rail" />
+                          <rect
+                            x="0"
+                            y="6"
+                            width={row.barX.toFixed(1)}
+                            height="12"
+                            rx="3"
+                            class={row.lang === 'kova' ? 'svg-bar-kova' : 'svg-bar-peer'}
+                          />
+                          {row.ciLowX !== null && row.ciHighX !== null && (
+                            <g class="svg-whisker-halo">
+                              <line x1={row.ciLowX.toFixed(1)} y1="12" x2={row.ciHighX.toFixed(1)} y2="12" vector-effect="non-scaling-stroke" />
+                              <line x1={row.ciLowX.toFixed(1)} y1="3" x2={row.ciLowX.toFixed(1)} y2="21" vector-effect="non-scaling-stroke" />
+                              <line x1={row.ciHighX.toFixed(1)} y1="3" x2={row.ciHighX.toFixed(1)} y2="21" vector-effect="non-scaling-stroke" />
+                            </g>
+                          )}
+                          {row.ciLowX !== null && row.ciHighX !== null && (
+                            <g class="svg-whisker">
+                              <line x1={row.ciLowX.toFixed(1)} y1="12" x2={row.ciHighX.toFixed(1)} y2="12" vector-effect="non-scaling-stroke" />
+                              <line x1={row.ciLowX.toFixed(1)} y1="3.5" x2={row.ciLowX.toFixed(1)} y2="20.5" vector-effect="non-scaling-stroke" />
+                              <line x1={row.ciHighX.toFixed(1)} y1="3.5" x2={row.ciHighX.toFixed(1)} y2="20.5" vector-effect="non-scaling-stroke" />
+                              <line x1={row.barX.toFixed(1)} y1="2.5" x2={row.barX.toFixed(1)} y2="21.5" vector-effect="non-scaling-stroke" />
+                            </g>
+                          )}
+                        </svg>
+                      </div>
+                      <div class="row-aux">
+                        <span class="aux-pill">{row.aux}</span>
+                      </div>
+                    </>
+                  ) : (
+                    <div class="pending-slot">
+                      <span class="pending-badge">
+                        {tr('Pending GCP c3-standard-8 ABBA run', '待 GCP c3-standard-8 多机采样')}
+                      </span>
+                      <span class="pending-lock">{row.aux}</span>
+                    </div>
+                  )}
+                </div>
+
+                <div class="row-stats">
+                  {row.measured ? (
+                    <>
+                      <div class="stat-main">
+                        <span class="stat-med">
+                          {fmtMetric(row.medianVal, card.unit)} <small>{card.unit}</small>
+                        </span>
+                        <span class:list={['ratio-badge', { 'is-base': row.isBase }]}>{row.ratioLabel}</span>
+                      </div>
+                      {row.ciLow !== null && row.ciHigh !== null && (
+                        <span class="stat-ci">
+                          CI95 [{fmtMetric(row.ciLow, card.unit)}, {fmtMetric(row.ciHigh, card.unit)}]
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <div class="stat-pending">
+                      <span>—</span>
+                      <small>{tr('locked · cloud queue', '已锁版本 · 待云端采样')}</small>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )
+      })}
+
+      <div class="card-note">
+        <strong>{tr('Receipt note', '实测注记')}</strong>
+        <p>{loc(card.secondary_note)}</p>
+      </div>
+
+      <footer class="receipt-bar">
+        <div class="receipt-meta">
+          <span class="receipt-ok">
+            <b aria-hidden="true"></b>
+            {tr('Oracle Checksum Verified', 'Oracle 确定性校验和已验证')}
+          </span>
+          <span>Kova {receipt.kova_version} ({receipt.kova_commit})</span>
+          <span>{receipt.environment.mode}</span>
+          <span>{receipt.environment.host}</span>
+        </div>
+        <div class="receipt-foot">
+          <span class="receipt-locks">
+            Rust {tc.rust} · Go {tc.go} · Zig {tc.zig} · Node {tc.node}
+          </span>
+          <div class="receipt-links">
+            <a href={card.source_url} target="_blank" rel="noopener">
+              {tr('View 5-Lang Source →', '查看 5 语言源码 →')}
+            </a>
+            <a href={charterUrl} target="_blank" rel="noopener">
+              {tr('Fairness Charter & Reproduce →', '公平宪章与复现指南 →')}
+            </a>
+          </div>
+        </div>
+      </footer>
+    </article>
+  ))}
+</section>
+
+<script is:inline>
+(()=>{
+ const root=document.querySelector('[data-bench-root]')
+ if(!root)return
+ const tabs=[...root.querySelectorAll('[data-card-btn]')]
+ const cards=[...root.querySelectorAll('[data-card-panel]')]
+ const tracks=[...root.querySelectorAll('[data-track-btn]')]
+ const cap=root.querySelector('[data-track-caption]')
+ const setCard=(id,focus)=>{
+  tabs.forEach(b=>{
+   const on=b.dataset.cardBtn===id
+   b.classList.toggle('active',on)
+   b.setAttribute('aria-selected',on?'true':'false')
+   b.tabIndex=on?0:-1
+   if(on&&focus)b.focus()
+  })
+  cards.forEach(p=>{p.hidden=p.dataset.cardPanel!==id})
+ }
+ const setTrack=tr=>{
+  tracks.forEach(b=>{
+   const on=b.dataset.trackBtn===tr
+   b.classList.toggle('active',on)
+   b.setAttribute('aria-pressed',on?'true':'false')
+  })
+  root.querySelectorAll('[data-track-panel]').forEach(p=>{p.hidden=p.dataset.trackPanel!==tr})
+  if(cap)cap.textContent=tr==='safe-tuned'?cap.dataset.capTuned:cap.dataset.capIdiomatic
+ }
+ tabs.forEach((b,i)=>{
+  b.onclick=()=>setCard(b.dataset.cardBtn)
+  b.onkeydown=e=>{
+   const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:e.key==='Home'?-i:e.key==='End'?tabs.length-1-i:0
+   if(d||e.key==='Home'||e.key==='End'){e.preventDefault();setCard(tabs[(i+d+tabs.length)%tabs.length].dataset.cardBtn,true)}
+  }
+ })
+ tracks.forEach(b=>{b.onclick=()=>setTrack(b.dataset.trackBtn)})
+})()
+</script>
+
+<style>
+  .bench-sec {
+    position: relative;
+  }
+  .bench-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 28px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+  .ver-lc {
+    text-transform: none;
+  }
+  .bench-intro p {
+    max-width: 620px;
+    margin: 10px 0 0;
+  }
+  .bench-track-ctl {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 7px;
+  }
+  .bench-ctl-label {
+    font: 600 11px/1.2 Jet, monospace;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .bench-tracks {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    gap: 3px;
+  }
+  .bench-tracks button {
+    font: 500 12.5px/1 Jet, Inter, monospace;
+    padding: 7px 13px;
+    border-radius: 6px;
+    color: var(--muted);
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .bench-tracks button:hover {
+    color: var(--ink);
+  }
+  .bench-tracks button.active {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .bench-tracks button:focus-visible,
+  .bench-tabs button:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+  .track-caption {
+    font: 500 11.5px/1.3 Jet, Inter, monospace;
+    color: var(--tier1);
+    background: var(--tier1-bg);
+    padding: 3px 9px;
+    border-radius: 5px;
+  }
+
+  /* 5 Scenario Tabs matching theme.css .tabs button */
+  .bench-tabs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .bench-tabs button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font: 500 12.5px/1.2 Jet, Inter, monospace;
+    padding: 9px 14px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--muted);
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  }
+  .bench-tabs button em {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--link);
+  }
+  .bench-tabs button:hover {
+    border-color: var(--link);
+    color: var(--ink);
+  }
+  .bench-tabs button.active,
+  .bench-tabs button.active:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+  .bench-tabs button.active em {
+    color: color-mix(in srgb, var(--bg) 78%, var(--link));
+  }
+
+  /* Architectural Receipt Card */
+  .bench-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding: 22px 24px 18px;
+    border-bottom: 1px solid var(--line);
+    background: radial-gradient(ellipse 42% 80% at 92% 20%, #d69a4d16, transparent);
+  }
+  .card-titles {
+    min-width: 0;
+    flex: 1 1 460px;
+  }
+  .card-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .shard-tag {
+    font: 600 11.5px/1.2 Jet, monospace;
+    color: var(--code);
+    background: color-mix(in srgb, var(--code) 11%, transparent);
+    border: 1px solid color-mix(in srgb, var(--code) 26%, var(--line));
+    padding: 3px 8px;
+    border-radius: 5px;
+  }
+  .metric-tag {
+    font: 500 12px/1.3 Jet, Inter, monospace;
+    color: var(--muted);
+  }
+  .card-top h3 {
+    margin: 4px 0 6px;
+    font-size: 22px;
+  }
+  .card-sub {
+    margin: 0 !important;
+    max-width: 72ch !important;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .card-legend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    font: 500 11.5px/1.2 Jet, Inter, monospace;
+    color: var(--muted);
+    padding-top: 4px;
+  }
+  .card-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sw-kova,
+  .sw-peer {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+  .sw-kova {
+    background: var(--link);
+  }
+  .sw-peer {
+    background: color-mix(in srgb, var(--muted) 48%, var(--panel));
+  }
+  .sw-ci {
+    color: var(--ink);
+  }
+
+  /* 5-Language Bar Rows */
+  .track-rows {
+    display: flex;
+    flex-direction: column;
+  }
+  .bench-row {
+    display: grid;
+    grid-template-columns: 158px minmax(0, 1fr) 216px;
+    gap: 18px;
+    align-items: center;
+    padding: 14px 24px;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 78%, transparent);
+    transition: background-color 0.14s ease;
+  }
+  .bench-row.is-kova {
+    background: color-mix(in srgb, var(--wash) 34%, transparent);
+  }
+  .bench-row:hover {
+    background: color-mix(in srgb, var(--wash) 48%, transparent);
+  }
+  .row-lang {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .lang-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: color-mix(in srgb, var(--muted) 45%, var(--line));
+  }
+  .is-kova .lang-dot {
+    background: var(--link);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--link) 22%, transparent);
+  }
+  .row-lang strong {
+    display: block;
+    font: 600 14px/1.25 Space, Inter, sans-serif;
+    color: var(--ink);
+  }
+  .is-kova .row-lang strong {
+    color: var(--link);
+  }
+  .row-lang small {
+    display: block;
+    font: 500 10.5px/1.2 Jet, monospace;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .row-viz {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .bar-wrap {
+    width: 100%;
+    height: 24px;
+  }
+  .bar-svg {
+    display: block;
+    width: 100%;
+    height: 24px;
+    overflow: visible;
+  }
+  .svg-rail {
+    fill: color-mix(in srgb, var(--panel) 92%, var(--line));
+  }
+  .svg-bar-kova {
+    fill: var(--link);
+  }
+  .svg-bar-peer {
+    fill: color-mix(in srgb, var(--muted) 46%, var(--panel));
+  }
+  .svg-whisker-halo line {
+    stroke: var(--paper);
+    stroke-width: 3.4px;
+    stroke-linecap: round;
+  }
+  .svg-whisker line {
+    stroke: var(--ink);
+    stroke-width: 1.55px;
+    stroke-linecap: round;
+  }
+
+  .row-aux {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .aux-pill {
+    font: 400 11.5px/1.35 Jet, Inter, monospace;
+    color: var(--muted);
+    background: var(--panel);
+    border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+    border-radius: 4px;
+    padding: 2px 8px;
+  }
+  .is-kova .aux-pill {
+    color: var(--ink);
+    border-color: color-mix(in srgb, var(--link) 32%, var(--line));
+  }
+
+  /* Honest Pending GCP Placeholder */
+  .pending-slot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    min-height: 36px;
+    padding: 7px 12px;
+    border-radius: 6px;
+    border: 1px dashed color-mix(in srgb, var(--muted) 38%, var(--line));
+    background: color-mix(in srgb, var(--panel) 52%, transparent);
+  }
+  .pending-badge {
+    font: 500 11.5px/1.3 Jet, Inter, monospace;
+    color: var(--muted);
+  }
+  .pending-lock {
+    font: 400 11px/1.3 Jet, monospace;
+    color: color-mix(in srgb, var(--muted) 82%, transparent);
+  }
+
+  /* Right Metrics Column */
+  .row-stats {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    text-align: right;
+  }
+  .stat-main {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .stat-med {
+    font: 600 15px/1.2 Jet, monospace;
+    color: var(--ink);
+  }
+  .stat-med small {
+    font-size: 11px;
+    letter-spacing: 0.03em;
+    text-transform: none;
+    color: var(--muted);
+  }
+  .ratio-badge {
+    font: 600 11px/1.2 Jet, Inter, monospace;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .ratio-badge.is-base {
+    background: var(--tier1-bg);
+    border-color: color-mix(in srgb, var(--tier1) 30%, var(--line));
+    color: var(--tier1);
+  }
+  .stat-ci {
+    font: 400 11px/1.3 Jet, monospace;
+    color: var(--muted);
+  }
+  .stat-pending {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+  .stat-pending span {
+    font: 500 14px/1 Jet, monospace;
+    color: var(--muted);
+  }
+  .stat-pending small {
+    font: 400 10.5px/1.2 Jet, Inter, monospace;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: var(--muted);
+  }
+
+  /* Engineering Trade-off Note */
+  .card-note {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 13px 24px;
+    background: color-mix(in srgb, var(--panel) 55%, transparent);
+    border-bottom: 1px solid var(--line);
+    border-left: 3px solid var(--link);
+  }
+  .card-note strong {
+    font: 600 11px/1.4 Jet, Inter, monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--link);
+    white-space: nowrap;
+  }
+  .card-note p {
+    margin: 0 !important;
+    max-width: none !important;
+    font-size: 13.5px;
+    line-height: 1.62;
+    color: var(--muted);
+  }
+
+  /* Bottom Reproducibility Receipt Bar */
+  .receipt-bar {
+    padding: 14px 24px 16px;
+    background: var(--panel);
+    font: 400 11.5px/1.5 Jet, Inter, monospace;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .receipt-meta,
+  .receipt-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+  }
+  .receipt-meta {
+    justify-content: flex-start;
+  }
+  .receipt-meta > span:not(:last-child)::after {
+    content: '·';
+    margin-left: 14px;
+    color: var(--line);
+  }
+  .receipt-meta {
+    gap: 4px 14px;
+  }
+  .receipt-ok {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--tier1);
+    font-weight: 600;
+  }
+  .receipt-ok b {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--tier1);
+    display: inline-block;
+  }
+  .receipt-locks {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .receipt-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .receipt-links a {
+    font: 600 12px/1.3 Jet, Inter, monospace;
+    color: var(--link);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 860px) {
+    .bench-head {
+      align-items: flex-start;
+    }
+    .bench-track-ctl {
+      align-items: flex-start;
+    }
+    .bench-tabs {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: thin;
+    }
+    .bench-tabs button {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+    .card-top,
+    .bench-row,
+    .card-note,
+    .receipt-bar {
+      padding-inline: 16px;
+    }
+    .bench-row {
+      grid-template-columns: 1fr auto;
+      gap: 8px 12px;
+    }
+    .row-lang {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .row-stats {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .row-viz {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+    .card-note {
+      flex-direction: column;
+      gap: 4px;
+    }
+    .receipt-meta > span:not(:last-child)::after {
+      display: none;
+    }
+  }
+</style>

@@ -1,5 +1,6 @@
 ---
 import Arrow from "../Arrow.astro"
+import Benchmarks from "../Benchmarks.astro"
 import CodeBlock from "../CodeBlock.astro"
 import {chapters,book,bookParts,referenceDocs,guideDocs,library,libraryGroups,stdOverview} from '../book'
 import Diagram from '../Diagram.astro'
@@ -276,8 +277,9 @@ const sidebar=zh?(std?[
 {!page?<section class="wrap split block">
 <div><small>// 01　{tour}</small><h2>{tr('Your first Kova program','第一个 Kova 程序')}</h2><p>{tr('Start with a single file. Declare a package, write fn main(), and run it immediately.','从一个文件开始，声明包名、编写 fn main() 入口并立即运行。')}</p><a href={url('docs/tour')}>{tr('Read the guide','阅读指南')} →</a></div>
 <CodeBlock {zh} code={hello}/></section>:null}
-{!page&&<section class="wrap block"><small>// 02　{tr('Design goals','设计目标')}</small><div class="grid">{goals.map(([enName,cnName,en,cn],i)=><div><h3><em>0{i+1}</em> {tr(enName,cnName)}</h3><p>{tr(en,cn)}</p></div>)}</div>
-<div class="explore">{nav.map(([path,name])=><a href={url(path)}>{name}<Arrow/></a>)}</div></section>}
+{!page&&<section class="wrap block"><small>// 02　{tr('Design goals','设计目标')}</small><div class="grid">{goals.map(([enName,cnName,en,cn],i)=><div><h3><em>0{i+1}</em> {tr(enName,cnName)}</h3><p>{tr(en,cn)}</p></div>)}</div></section>}
+{!page&&<Benchmarks {zh}/>}
+{!page&&<nav class="wrap landing-explore" aria-label={tr('Explore','导航')}><div class="explore">{nav.map(([path,name])=><a href={url(path)}>{name}<Arrow/></a>)}</div></nav>}
 
 {page==='blog'&&<>
 <section class="blog-hero">
