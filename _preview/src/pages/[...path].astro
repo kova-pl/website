@@ -37,7 +37,7 @@ const tierCounts={
  restricted:stdModules.filter(c=>c.tier==='restricted').length
 }
 const itemSig='pub fn starts_with(s: String, prefix: String) -> bool'
-const pageDescription=page==='docs'?tr('Three-tier Kova documentation: The Kova Book (18 chapters), Language Reference (5 specs), and Engineering Guides (4 guides).','三层架构的 Kova 文档体系：《Kova 程序设计》18 章正文、5 篇语言参考速查与 4 篇工程与迁移指南。'):page==='std'?tr('Explicit, layered systems standard library with zero hidden allocations, affine ownership, and static effect proofs.','显式、分层、零隐藏开销的 Kova 系统标准库：仿射所有权、失败归还与静态效应证明。'):page==='docs/tour'?tr('Write and run your first Kova program in a few minutes.','几分钟内编写并运行你的第一个 Kova 程序。'):chapter?.description
+const pageDescription=page==='docs'?tr('Three-tier Kova documentation: The Kova Book (18 chapters), Language Reference (5 specs), and Engineering Guides (5 guides).','三层架构的 Kova 文档体系：《Kova 程序设计》18 章正文、5 篇语言参考速查与 5 篇工程与迁移指南。'):page==='std'?tr('Explicit, layered systems standard library with zero hidden allocations, affine ownership, and static effect proofs.','显式、分层、零隐藏开销的 Kova 系统标准库：仿射所有权、失败归还与静态效应证明。'):page==='docs/tour'?tr('Write and run your first Kova program in a few minutes.','几分钟内编写并运行你的第一个 Kova 程序。'):chapter?.description
 
 const headings=page==='docs'?[
  {slug:'start',text:tr('Where to start','从哪里开始'),depth:2},
