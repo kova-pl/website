@@ -38,6 +38,15 @@ const tierCounts={
  restricted:stdModules.filter(c=>c.tier==='restricted').length
 }
 const itemSig='pub fn starts_with(s: String, prefix: String) -> bool'
+const ogImage=zh?'https://kova-lang.org/og-zh.png':'https://kova-lang.org/og.png'
+const ogUrl='https://kova-lang.org'+url(page)
+const ogTitle=page?`${title} · Kova`:tr('Kova — Helping AI agents write code they can verify.','Kova — 帮助 AI Agent 编写可以验证的代码。')
+const ogDesc=post?post.summary:page==='blog'?tr('Language design, compiler engineering notes and experiments from Kova.','记录 Kova 的语言设计取舍、编译器工程实践与实验测量。'):tr('Kova is an experimental systems programming language designed for fast builds, low disk usage, and predictable latency without a garbage collector.','Kova 是一门面向 AI Agent 设计的实验性系统编程语言：极速编译、低磁盘占用、无 GC 的可预测延迟。')
+const ogType=post?'article':'website'
+const slHead=zh?[
+ {tag:'meta' as const,attrs:{property:'og:image',content:'https://kova-lang.org/og-zh.png'}},
+ {tag:'meta' as const,attrs:{name:'twitter:image',content:'https://kova-lang.org/og-zh.png'}}
+]:undefined
 const pageDescription=page==='docs'?tr('Three-tier Kova documentation: The Kova Book (18 chapters), Language Reference (5 specs), and Engineering Guides (5 guides).','三层架构的 Kova 文档体系：《Kova 程序设计》18 章正文、5 篇语言参考速查与 5 篇工程与迁移指南。'):page==='std'?tr('Explicit, layered systems standard library with zero hidden allocations, affine ownership, and static effect proofs.','显式、分层、零隐藏开销的 Kova 系统标准库：仿射所有权、失败归还与静态效应证明。'):page==='docs/tour'?tr('Write and run your first Kova program in a few minutes.','几分钟内编写并运行你的第一个 Kova 程序。'):chapter?.description
 
 const headings=page==='docs'?[
@@ -73,7 +82,7 @@ const sidebar=zh?(std?[
  }))
 ]):[{label:std?'Standard Library':'Kova Book',items:index.filter(([path])=>path.startsWith(std?'std':'docs')).map(([path,label])=>({label,link:'/'+path+'/'}))},{label:'Full reference (中文)',link:'https://kova-lang.org'+url(std?'std':'docs',true)}]
 ---
-{std||page.startsWith('docs')?<StarlightPage {sidebar} headings={chapter?chapter.source.getHeadings():headings} frontmatter={{title:page==='docs'?tr('Kova documentation','Kova 文档'):page==='std'?tr('Kova Standard Library','Kova 标准库'):title,description:pageDescription}}>
+{std||page.startsWith('docs')?<StarlightPage {sidebar} headings={chapter?chapter.source.getHeadings():headings} frontmatter={{title:page==='docs'?tr('Kova documentation','Kova 文档'):page==='std'?tr('Kova Standard Library','Kova 标准库'):title,description:pageDescription,...(slHead?{head:slHead}:{})}}>
 {page==='docs'&&<div class="doc-hub not-content">
 <div class="doc-meta-strip">
  <span>v0.5.0</span>
@@ -260,6 +269,22 @@ const sidebar=zh?(std?[
 <head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta name="robots" content="noindex"/><title>{title} · Kova Preview</title><link rel="icon" href="/kova-logo.svg"/>
+<meta name="description" content={ogDesc}/>
+<link rel="canonical" href={ogUrl}/>
+<meta property="og:type" content={ogType}/>
+<meta property="og:site_name" content="Kova"/>
+<meta property="og:title" content={ogTitle}/>
+<meta property="og:description" content={ogDesc}/>
+<meta property="og:url" content={ogUrl}/>
+<meta property="og:image" content={ogImage}/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:image:alt" content={ogTitle}/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content={ogTitle}/>
+<meta name="twitter:description" content={ogDesc}/>
+<meta name="twitter:image" content={ogImage}/>
+<meta name="twitter:image:alt" content={ogTitle}/>
 <script is:inline>try{document.documentElement.dataset.theme=localStorage.getItem('starlight-theme')||'light'}catch{}</script>
 </head>
 <body>
