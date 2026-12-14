@@ -1,0 +1,668 @@
+<!DOCTYPE html><html lang="zh-CN" dir="ltr" data-theme="dark" data-has-toc data-has-sidebar class="astro-bguv2lll"> <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>全部 18 个公开 @ 注解权威参考 | Kova</title><link rel="canonical" href="https://kova-lang.org/preview/zh-cn/docs/reference/02-annotations/"/><link rel="alternate" hreflang="en" href="https://kova-lang.org/preview/docs/reference/02-annotations/"/><link rel="alternate" hreflang="zh-CN" href="https://kova-lang.org/preview/zh-cn/docs/reference/02-annotations/"/><link rel="sitemap" href="/preview/sitemap-index.xml"/><link rel="shortcut icon" href="/preview/favicon.svg" type="image/svg+xml"/><meta name="generator" content="Astro v5.18.2"/><meta name="generator" content="Starlight v0.34.0"/><meta property="og:title" content="全部 18 个公开 @ 注解权威参考"/><meta property="og:type" content="article"/><meta property="og:url" content="https://kova-lang.org/preview/zh-cn/docs/reference/02-annotations/"/><meta property="og:locale" content="zh-CN"/><meta property="og:description" content="Kova v0.5.0 严格冻结的 18 个应用级公开注解完整规范：适用目标、参数 Schema、可重复性、编译期校验规则、冲突矩阵、内部保留注解与已退役历史注解。"/><meta property="og:site_name" content="Kova"/><meta name="twitter:card" content="summary_large_image"/><meta name="description" content="Kova v0.5.0 严格冻结的 18 个应用级公开注解完整规范：适用目标、参数 Schema、可重复性、编译期校验规则、冲突矩阵、内部保留注解与已退役历史注解。"/><meta name="robots" content="noindex"/><script>
+	window.StarlightThemeProvider = (() => {
+		const storedTheme =
+			typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme');
+		const theme =
+			storedTheme ||
+			(window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+		document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+		return {
+			updatePickers(theme = storedTheme || 'auto') {
+				document.querySelectorAll('starlight-theme-select').forEach((picker) => {
+					const select = picker.querySelector('select');
+					if (select) select.value = theme;
+					/** @type {HTMLTemplateElement | null} */
+					const tmpl = document.querySelector(`#theme-icons`);
+					const newIcon = tmpl && tmpl.content.querySelector('.' + theme);
+					if (newIcon) {
+						const oldIcon = picker.querySelector('svg.label-icon');
+						if (oldIcon) {
+							oldIcon.replaceChildren(...newIcon.cloneNode(true).childNodes);
+						}
+					}
+				});
+			},
+		};
+	})();
+</script><template id="theme-icons"><svg aria-hidden="true" class="light astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M5 12a1 1 0 0 0-1-1H3a1 1 0 0 0 0 2h1a1 1 0 0 0 1-1Zm.64 5-.71.71a1 1 0 0 0 0 1.41 1 1 0 0 0 1.41 0l.71-.71A1 1 0 0 0 5.64 17ZM12 5a1 1 0 0 0 1-1V3a1 1 0 0 0-2 0v1a1 1 0 0 0 1 1Zm5.66 2.34a1 1 0 0 0 .7-.29l.71-.71a1 1 0 1 0-1.41-1.41l-.66.71a1 1 0 0 0 0 1.41 1 1 0 0 0 .66.29Zm-12-.29a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.71-.71a1.004 1.004 0 1 0-1.43 1.41l.73.71ZM21 11h-1a1 1 0 0 0 0 2h1a1 1 0 0 0 0-2Zm-2.64 6A1 1 0 0 0 17 18.36l.71.71a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.76-.66ZM12 6.5a5.5 5.5 0 1 0 5.5 5.5A5.51 5.51 0 0 0 12 6.5Zm0 9a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Zm0 3.5a1 1 0 0 0-1 1v1a1 1 0 0 0 2 0v-1a1 1 0 0 0-1-1Z"/></svg><svg aria-hidden="true" class="dark astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21.64 13a1 1 0 0 0-1.05-.14 8.049 8.049 0 0 1-3.37.73 8.15 8.15 0 0 1-8.14-8.1 8.59 8.59 0 0 1 .25-2A1 1 0 0 0 8 2.36a10.14 10.14 0 1 0 14 11.69 1 1 0 0 0-.36-1.05Zm-9.5 6.69A8.14 8.14 0 0 1 7.08 5.22v.27a10.15 10.15 0 0 0 10.14 10.14 9.784 9.784 0 0 0 2.1-.22 8.11 8.11 0 0 1-7.18 4.32v-.04Z"/></svg><svg aria-hidden="true" class="auto astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"/></svg></template><link rel="stylesheet" href="/preview/assets/print.DNXP8c50.css" media="print"><link rel="stylesheet" href="/preview/assets/_path_.UyPdwvOf.css">
+<link rel="stylesheet" href="/preview/assets/_path_.Qx2sEyVT.css"><script type="module" src="/preview/assets/page.B1D-nYk3.js"></script></head> <body class="astro-bguv2lll"> <a href="#_top" class="astro-7q3lir66">跳转到内容</a>  <div class="page sl-flex astro-vrdttmbt"> <header class="header astro-vrdttmbt"><div class="top"><div class="bar"> <a class="logo" href="/preview/zh-cn/"><img src="/kova-logo.svg" width="44" height="44" alt="">Kova</a> <button id="search" aria-label="搜索"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none"><circle cx="8" cy="8" r="5.8"></circle><path d="M12 12l6 6"></path></svg><span>搜索</span><kbd>Ctrl K</kbd></button> <nav><a class="active" href="/preview/zh-cn/docs/">文档</a><a href="/preview/zh-cn/std/">标准库</a><a href="/preview/zh-cn/blog/">博客</a></nav> <a href="/preview/docs/">EN</a> <button id="theme" aria-label="切换主题"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 14A9.5 9.5 0 0 1 10 3a9 9 0 1 0 11 11Z"></path></svg></button> <a class="repo" href="https://github.com/kova-pl/kova">GitHub →</a> </div></div> <dialog id="finder"><input type="search" placeholder="搜索" aria-label="搜索"><a href="/preview/zh-cn/">Kova</a><a href="/preview/zh-cn/docs/">文档</a><a href="/preview/zh-cn/std/">标准库</a><a href="/preview/zh-cn/blog/">博客</a><a href="/preview/zh-cn/docs/tour/">快速上手 · Hello, Kova</a><a href="/preview/zh-cn/std/text/">std.text</a><a href="/preview/zh-cn/std/text/starts-with/">std.text.starts_with</a><a href="/preview/zh-cn/blog/contracts/">一个函数应该告诉调用者什么？</a><a href="/preview/zh-cn/blog/builds/">第二次构建的成本</a><a href="/preview/zh-cn/docs/book/01-why-kova-and-first-program/">第 1 章：为什么是 Kova？与第一个可验证程序</a><a href="/preview/zh-cn/docs/book/02-variables-types-text/">第 2 章：变量、标量类型与文本基础</a><a href="/preview/zh-cn/docs/book/03-functions-control-flow/">第 3 章：函数与控制流</a><a href="/preview/zh-cn/docs/book/04-ownership-borrowing/">第 4 章：所有权与借用</a><a href="/preview/zh-cn/docs/book/05-structs-methods/">第 5 章：结构体与方法接收者</a><a href="/preview/zh-cn/docs/book/06-enums-pattern-matching/">第 6 章：枚举与穷尽模式解构</a><a href="/preview/zh-cn/docs/book/07-error-handling/">第 7 章：失败模型与错误处理体系</a><a href="/preview/zh-cn/docs/book/08-deterministic-cleanup/">第 8 章：确定性清理：defer、errdefer 与 destroy</a><a href="/preview/zh-cn/docs/book/09-arrays-slices-arena/">第 9 章：定长数组、切片与 ArenaMgr 内存管理</a><a href="/preview/zh-cn/docs/book/10-packages-modules-testing/">第 10 章：包、模块、可见性与内置测试工程</a><a href="/preview/zh-cn/docs/book/11-capstone-cli-auditor/">第 11 章：实战项目 I — 零冗余分配的 CLI 配置与日志审计器</a><a href="/preview/zh-cn/docs/book/12-generics-monomorphization/">第 12 章：泛型与单态化</a><a href="/preview/zh-cn/docs/book/13-traits-dispatch-derive/">第 13 章：Trait、派发模型与 @derive</a><a href="/preview/zh-cn/docs/book/14-static-effects-verification/">第 14 章：静态效应与渐进式验证</a><a href="/preview/zh-cn/docs/book/15-uncolored-concurrency/">第 15 章：无染色结构化并发</a><a href="/preview/zh-cn/docs/book/16-comptime-conditional-builds/">第 16 章：编译期求值与条件构建</a><a href="/preview/zh-cn/docs/book/17-unsafe-layout-ffi/">第 17 章：unsafe、内存布局与 C 互操作</a><a href="/preview/zh-cn/docs/book/18-capstone-concurrent-engine/">第 18 章：实战项目 II — 可验证并发任务引擎</a><a href="/preview/zh-cn/docs/guides/01-agent-worktree-workflow/">AI Agent 原生开发与并行 Worktree 协作指南</a><a href="/preview/zh-cn/docs/guides/02-builds-cache-profiling/">增量构建、共享 CAS 缓存与性能剖析指南</a><a href="/preview/zh-cn/docs/guides/03-targets-c-freestanding-wasm/">多目标交付：C 集成、裸机 Freestanding 与 WebAssembly</a><a href="/preview/zh-cn/docs/guides/04-coming-from-other-languages/">从 Rust / Go / Zig / C++ 迁移到 Kova</a><a href="/preview/zh-cn/docs/guides/05-v050-migration/">从 v0.4.7 升级到 v0.5.0 迁移指南</a><a href="/preview/zh-cn/docs/reference/01-syntax-operators/">词法、语法与操作符优先级规范</a><a href="/preview/zh-cn/docs/reference/02-annotations/">全部 18 个公开 @ 注解权威参考</a><a href="/preview/zh-cn/docs/reference/03-diagnostics-lints/">编译器诊断码（E/W）与 Lint 索引</a><a href="/preview/zh-cn/docs/reference/04-stdlib-contracts/">标准库四层架构与容器容量/效应契约规范</a><a href="/preview/zh-cn/docs/reference/05-traits-abi-layout/">核心标准 Trait 与内存布局/ABI 规范</a><a href="/preview/zh-cn/std/overview/">标准库总览与设计原则</a><a href="/preview/zh-cn/std/alloc/">std.alloc · 底层字节分配器</a><a href="/preview/zh-cn/std/mem/">std.mem · 内存管理器、隔离岛与共享块</a><a href="/preview/zh-cn/std/bytes/">std.bytes · 字节缓冲、位流与线协议帧</a><a href="/preview/zh-cn/std/collections/">std.collections · 标准容器与所有权契约</a><a href="/preview/zh-cn/std/iter/">std.iter · 串行与并行迭代器</a><a href="/preview/zh-cn/std/err/">std.err · 动态错误链与故障隔离</a><a href="/preview/zh-cn/std/fmt/">std.fmt · 格式化缓冲与无分配转换</a><a href="/preview/zh-cn/std/unicode/">std.unicode · Unicode 16.0 属性与有界规范化</a><a href="/preview/zh-cn/std/math/">std.math · 数值计算、位运算与大整数</a><a href="/preview/zh-cn/std/meta-contracts/">std.meta 与 std.contracts · 编译期反射与形式化契约</a><a href="/preview/zh-cn/std/io/">std.io — 字节流、缓冲与 I/O 传输</a><a href="/preview/zh-cn/std/fs/">std.fs — 能力受限文件系统、文件流与内存/内嵌后端</a><a href="/preview/zh-cn/std/path/">std.path — 纯词法路径解析与构造</a><a href="/preview/zh-cn/std/os/">std.os — 宿主环境、命令行参数与环境变量快照</a><a href="/preview/zh-cn/std/process/">std.process — 子进程执行、输出捕获与当前进程控制</a><a href="/preview/zh-cn/std/signal/">std.signal — 进程信号枚举与优雅停机监视</a><a href="/preview/zh-cn/std/cli/">std.cli — 声明式命令行解析、帮助、补全与终端交互</a><a href="/preview/zh-cn/std/sys/">std.sys — 底层内存状态、页租约、外部租借账本与验证帧</a><a href="/preview/zh-cn/std/task/">std.task — 结构化并发、任务作用域与任务本地上下文</a><a href="/preview/zh-cn/std/sync/">std.sync — 通道、互斥锁、读写锁与并发协调原语</a><a href="/preview/zh-cn/std/time/">std.time — 单调时钟、Deadline、公历时间与 IANA 时区库</a><a href="/preview/zh-cn/std/net/">std.net：TCP、UDP、IP 地址与慢路径诊断</a><a href="/preview/zh-cn/std/tls/">std.tls：TLS 加密传输与证书配置</a><a href="/preview/zh-cn/std/http/">std.http：HTTP/1.1 服务端、客户端、路由、SSE、WebSocket 与 HPACK</a><a href="/preview/zh-cn/std/url/">std.url：URL 解析、相对路径合并、查询参数与百分号编码</a><a href="/preview/zh-cn/std/json/">std.json：流式游标、构建器、路径查询、零拷贝投影与格式化</a><a href="/preview/zh-cn/std/encoding/">std.encoding：Hex、Base64、端序、Varint/ZigZag 与零分配 RFC 4648 编解码</a><a href="/preview/zh-cn/std/compress/">std.compress：有界压缩解压、流式编解码与 Tar/Zip 归档</a><a href="/preview/zh-cn/std/crypto/">std.crypto：密码学原语、AEAD、密钥派生、签名与安全零化</a><a href="/preview/zh-cn/std/hash/">std.hash：CRC32/CRC32C 与 XXH3 高速非加密哈希</a><a href="/preview/zh-cn/std/regex/">std.regex：线性时间 NFA 正则引擎</a><a href="/preview/zh-cn/std/rand-uuid/">std.rand 与 std.uuid：随机数生成、UUID v4/v7 与 ULID</a><a href="/preview/zh-cn/std/obs/">std.obs：结构化日志、Span 追踪、指标导出与有界进度/窄权限能力</a><a href="/preview/zh-cn/std/testing/">std.testing：断言上下文、确定性仿真、基准测试、属性测试与快照</a><a href="/preview/zh-cn/std/recipes-and-x/">std.recipes 最佳实践与 x.* 扩展库全景</a><p hidden>没有匹配项</p></dialog> <script type="module">const c=t=>document.querySelector(t),r=t=>Array.from(document.querySelectorAll(t));c("#theme").onclick=()=>{const t=document.documentElement,e=t.dataset.theme==="dark"?"light":"dark";t.dataset.theme=e;try{localStorage.setItem("starlight-theme",e)}catch{}};const i=c("#finder");c("#search").onclick=()=>{i.showModal(),i.querySelector("input").focus()};document.addEventListener("keydown",t=>{if((t.ctrlKey||t.metaKey)&&t.key.toLowerCase()==="k"&&(t.preventDefault(),c("#search").click()),t.key==="/"&&!t.ctrlKey&&!t.metaKey&&!t.altKey&&!i.open&&document.activeElement?.tagName!=="INPUT"&&document.activeElement?.tagName!=="TEXTAREA"){const e=c("#filter");e&&(t.preventDefault(),e.focus())}});i.onclick=t=>{t.target===i&&i.close()};function y(){const t=c("#finder input");t&&(t.oninput=()=>{const e=t.value.trim().toLowerCase(),n=r("#finder a");for(const s of n)s.hidden=!s.textContent.toLowerCase().includes(e);c("#finder p").hidden=n.some(s=>!s.hidden)})}y();const d=c("#filter"),u=r(".std-filters button");let f="all";function h(){if(!d&&!u.length)return;const t=(d?.value||"").trim().toLowerCase(),e=r(".std-mod");for(const o of e){const l=f==="all"||o.dataset.tier===f,a=!t||o.textContent.toLowerCase().includes(t)||(o.dataset.symbols||"").toLowerCase().includes(t);o.hidden=!(l&&a)}for(const o of r(".std-group")){const a=Array.from(o.querySelectorAll(".std-mod")).filter(g=>!g.hidden).length;o.hidden=a===0;const m=o.querySelector(".std-group-count");m&&(m.textContent=String(a))}const n=c("#std-count");if(n){const o=e.filter(l=>!l.hidden).length;n.textContent=String(o)}const s=c("#none");s&&(s.hidden=e.some(o=>!o.hidden))}d&&(d.oninput=h);u.forEach(t=>t.onclick=()=>{u.forEach(e=>e.classList.toggle("active",e===t)),f=t.dataset.tier||"all",h()});r(".tabs button").forEach((t,e)=>t.onclick=()=>{r(".tabs button").forEach(n=>n.classList.toggle("active",n===t)),r(".post-row").forEach((n,s)=>n.hidden=e!==0&&e!==s+1)});</script></header> <nav class="sidebar print:hidden astro-vrdttmbt" aria-label="主要"> <starlight-menu-button class="print:hidden astro-jif73yzw"> <button aria-expanded="false" aria-label="菜单" aria-controls="starlight__sidebar" class="sl-flex md:sl-hidden astro-jif73yzw"> <svg aria-hidden="true" class="open-menu astro-jif73yzw astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M3 8h18a1 1 0 1 0 0-2H3a1 1 0 0 0 0 2Zm18 8H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Zm0-5H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Z"/></svg> <svg aria-hidden="true" class="close-menu astro-jif73yzw astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="m13.41 12 6.3-6.29a1.004 1.004 0 1 0-1.42-1.42L12 10.59l-6.29-6.3a1.004 1.004 0 0 0-1.42 1.42l6.3 6.29-6.3 6.29a1 1 0 0 0 0 1.42.998.998 0 0 0 1.42 0l6.29-6.3 6.29 6.3a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.42L13.41 12Z"/></svg> </button> </starlight-menu-button> <script type="module">class s extends HTMLElement{constructor(){super(),this.btn=this.querySelector("button"),this.btn.addEventListener("click",()=>this.toggleExpanded());const t=this.closest("nav");t&&t.addEventListener("keyup",e=>this.closeOnEscape(e))}setExpanded(t){this.setAttribute("aria-expanded",String(t)),document.body.toggleAttribute("data-mobile-menu-expanded",t)}toggleExpanded(){this.setExpanded(this.getAttribute("aria-expanded")!=="true")}closeOnEscape(t){t.code==="Escape"&&(this.setExpanded(!1),this.btn.focus())}}customElements.define("starlight-menu-button",s);</script>   <div id="starlight__sidebar" class="sidebar-pane astro-vrdttmbt"> <div class="sidebar-content sl-flex astro-vrdttmbt"> <sl-sidebar-state-persist data-hash="04cwx7q" class="astro-kku4brbg"> <script aria-hidden="true">
+		(() => {
+			try {
+				if (!matchMedia('(min-width: 50em)').matches) return;
+				/** @type {HTMLElement | null} */
+				const target = document.querySelector('sl-sidebar-state-persist');
+				const state = JSON.parse(sessionStorage.getItem('sl-sidebar-state') || '0');
+				if (!target || !state || target.dataset.hash !== state.hash) return;
+				window._starlightScrollRestore = state.scroll;
+				customElements.define(
+					'sl-sidebar-restore',
+					class SidebarRestore extends HTMLElement {
+						connectedCallback() {
+							try {
+								const idx = parseInt(this.dataset.index || '');
+								const details = this.closest('details');
+								if (details && typeof state.open[idx] === 'boolean') details.open = state.open[idx];
+							} catch {}
+						}
+					}
+				);
+			} catch {}
+		})();
+	</script>  <ul class="top-level astro-3ii7xxms"> <li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/" aria-current="false" class="large astro-3ii7xxms"> <span class="astro-3ii7xxms">文档首页</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/tour/" aria-current="false" class="large astro-3ii7xxms"> <span class="astro-3ii7xxms">快速上手</span>  </a> </li><li class="astro-3ii7xxms"> <details open class="astro-3ii7xxms"> <sl-sidebar-restore data-index="0"></sl-sidebar-restore> <summary class="astro-3ii7xxms"> <div class="group-label astro-3ii7xxms"> <span class="large astro-3ii7xxms">第 1 篇 · 起步与基础</span>  </div> <svg aria-hidden="true" class="caret astro-3ii7xxms astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg> </summary> <ul class="astro-3ii7xxms"> <li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/book/01-why-kova-and-first-program/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">第 1 章：为什么是 Kova？与第一个可验证程序</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/book/02-variables-types-text/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">第 2 章：变量、标量类型与文本基础</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/book/03-functions-control-flow/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">第 3 章：函数与控制流</span>  </a> </li> </ul>  </details> </li><li class="astro-3ii7xxms"> <details open class="astro-3ii7xxms"> <sl-sidebar-restore data-index="1"></sl-sidebar-restore> <summary class="astro-3ii7xxms"> <div class="group-label astro-3ii7xxms"> <span class="large astro-3ii7xxms">第 2 篇 · 所有权与数据建模</span>  </div> <svg aria-hidden="true" class="caret astro-3ii7xxms astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg> </summary> <ul class="astro-3ii7xxms"> <li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/book/04-ownership-borrowing/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">第 4 章：所有权与借用</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/book/05-structs-methods/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">第 5 章：结构体与方法接收者</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/book/06-enums-pattern-matching/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">第 6 章：枚举与穷尽模式解构</span>  </a> </li> </ul>  </details> </li><li class="astro-3ii7xxms"> <details open class="astro-3ii7xxms"> <sl-sidebar-restore data-index="2"></sl-sidebar-restore> <summary class="astro-3ii7xxms"> <div class="group-label astro-3ii7xxms"> <span class="large astro-3ii7xxms">第 3 篇 · 资源、内存与工程结构</span>  </div> <svg aria-hidden="true" class="caret astro-3ii7xxms astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg> </summary> <ul class="astro-3ii7xxms"> <li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/book/07-error-handling/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">第 7 章：失败模型与错误处理体系</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/book/08-deterministic-cleanup/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">第 8 章：确定性清理：defer、errdefer 与 destroy</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/book/09-arrays-slices-arena/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">第 9 章：定长数组、切片与 ArenaMgr 内存管理</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/book/10-packages-modules-testing/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">第 10 章：包、模块、可见性与内置测试工程</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/book/11-capstone-cli-auditor/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">第 11 章：实战项目 I — 零冗余分配的 CLI 配置与日志审计器</span>  </a> </li> </ul>  </details> </li><li class="astro-3ii7xxms"> <details open class="astro-3ii7xxms"> <sl-sidebar-restore data-index="3"></sl-sidebar-restore> <summary class="astro-3ii7xxms"> <div class="group-label astro-3ii7xxms"> <span class="large astro-3ii7xxms">第 4 篇 · 抽象、效应与并发</span>  </div> <svg aria-hidden="true" class="caret astro-3ii7xxms astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg> </summary> <ul class="astro-3ii7xxms"> <li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/book/12-generics-monomorphization/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">12　泛型与单态化</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/book/13-traits-dispatch-derive/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">13　Trait、派发与 @derive</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/book/14-static-effects-verification/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">14　静态效应与渐进式验证</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/book/15-uncolored-concurrency/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">15　无染色结构化并发</span>  </a> </li> </ul>  </details> </li><li class="astro-3ii7xxms"> <details open class="astro-3ii7xxms"> <sl-sidebar-restore data-index="4"></sl-sidebar-restore> <summary class="astro-3ii7xxms"> <div class="group-label astro-3ii7xxms"> <span class="large astro-3ii7xxms">第 5 篇 · 元编程与底层系统</span>  </div> <svg aria-hidden="true" class="caret astro-3ii7xxms astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg> </summary> <ul class="astro-3ii7xxms"> <li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/book/16-comptime-conditional-builds/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">16　编译期求值与条件构建</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/book/17-unsafe-layout-ffi/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">17　unsafe、内存布局与 C 互操作</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/book/18-capstone-concurrent-engine/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">18　实战项目 II：并发引擎</span>  </a> </li> </ul>  </details> </li><li class="astro-3ii7xxms"> <details open class="astro-3ii7xxms"> <sl-sidebar-restore data-index="5"></sl-sidebar-restore> <summary class="astro-3ii7xxms"> <div class="group-label astro-3ii7xxms"> <span class="large astro-3ii7xxms">语言参考与速查</span>  </div> <svg aria-hidden="true" class="caret astro-3ii7xxms astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg> </summary> <ul class="astro-3ii7xxms"> <li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/reference/01-syntax-operators/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">01　词法、语法与操作符</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/reference/02-annotations/" aria-current="page" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">02　公开 @ 注解参考</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/reference/03-diagnostics-lints/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">03　诊断码与 Lint 索引</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/reference/04-stdlib-contracts/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">04　标准库分层与容器契约</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/reference/05-traits-abi-layout/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">05　Trait 与 ABI 布局规范</span>  </a> </li> </ul>  </details> </li><li class="astro-3ii7xxms"> <details open class="astro-3ii7xxms"> <sl-sidebar-restore data-index="6"></sl-sidebar-restore> <summary class="astro-3ii7xxms"> <div class="group-label astro-3ii7xxms"> <span class="large astro-3ii7xxms">工程与迁移指南</span>  </div> <svg aria-hidden="true" class="caret astro-3ii7xxms astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg> </summary> <ul class="astro-3ii7xxms"> <li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/guides/01-agent-worktree-workflow/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">AI Agent 与并行 Worktree 协作</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/guides/02-builds-cache-profiling/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">增量构建、CAS 缓存与剖析</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/guides/03-targets-c-freestanding-wasm/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">C 集成、Freestanding 与 Wasm</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/guides/04-coming-from-other-languages/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">从 Rust / Go / Zig / C++ 迁移</span>  </a> </li><li class="astro-3ii7xxms"> <a href="/preview/zh-cn/docs/guides/05-v050-migration/" aria-current="false" class="astro-3ii7xxms"> <span class="astro-3ii7xxms">从 v0.4.7 迁移到 v0.5.0</span>  </a> </li> </ul>  </details> </li> </ul>   <script aria-hidden="true">
+		(() => {
+			const scroller = document.getElementById('starlight__sidebar');
+			if (!window._starlightScrollRestore || !scroller) return;
+			scroller.scrollTop = window._starlightScrollRestore;
+			delete window._starlightScrollRestore;
+		})();
+	</script> </sl-sidebar-state-persist>  <div class="md:sl-hidden"> <div class="mobile-preferences sl-flex astro-wu23bvmt"> <div class="social-icons astro-wu23bvmt">  </div> <starlight-theme-select>  <label style="--sl-select-width: 6.25em" class="astro-4yphtoen"> <span class="sr-only astro-4yphtoen">选择主题</span> <svg aria-hidden="true" class="icon label-icon astro-4yphtoen astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"/></svg> <select value="auto" autocomplete="off" class="astro-4yphtoen"> <option value="dark" class="astro-4yphtoen">深色</option><option value="light" class="astro-4yphtoen">浅色</option><option value="auto" selected class="astro-4yphtoen">自动</option> </select> <svg aria-hidden="true" class="icon caret astro-4yphtoen astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M17 9.17a1 1 0 0 0-1.41 0L12 12.71 8.46 9.17a1 1 0 1 0-1.41 1.42l4.24 4.24a1.002 1.002 0 0 0 1.42 0L17 10.59a1.002 1.002 0 0 0 0-1.42Z"/></svg> </label>  </starlight-theme-select>  <script>
+	StarlightThemeProvider.updatePickers();
+</script> <script type="module">const r="starlight-theme",o=e=>e==="auto"||e==="dark"||e==="light"?e:"auto",c=()=>o(typeof localStorage<"u"&&localStorage.getItem(r));function n(e){typeof localStorage<"u"&&localStorage.setItem(r,e==="light"||e==="dark"?e:"")}const l=()=>matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";function t(e){StarlightThemeProvider.updatePickers(e),document.documentElement.dataset.theme=e==="auto"?l():e,n(e)}matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{c()==="auto"&&t("auto")});class s extends HTMLElement{constructor(){super(),t(c()),this.querySelector("select")?.addEventListener("change",a=>{a.currentTarget instanceof HTMLSelectElement&&t(o(a.currentTarget.value))})}}customElements.define("starlight-theme-select",s);</script> <starlight-lang-select><label style="--sl-select-width: 7em" class="astro-4yphtoen"> <span class="sr-only astro-4yphtoen">选择语言</span> <svg aria-hidden="true" class="icon label-icon astro-4yphtoen astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path fill-rule="evenodd" d="M8.516 3a.94.94 0 0 0-.941.94v1.15H2.94a.94.94 0 1 0 0 1.882h7.362a7.422 7.422 0 0 1-1.787 3.958 7.42 7.42 0 0 1-1.422-2.425.94.94 0 1 0-1.774.627 9.303 9.303 0 0 0 1.785 3.043 7.422 7.422 0 0 1-4.164 1.278.94.94 0 1 0 0 1.881 9.303 9.303 0 0 0 5.575-1.855 9.303 9.303 0 0 0 4.11 1.74l-.763 1.525a.968.968 0 0 0-.016.034l-1.385 2.77a.94.94 0 1 0 1.683.841l1.133-2.267h5.806l1.134 2.267a.94.94 0 0 0 1.683-.841l-1.385-2.769a.95.95 0 0 0-.018-.036l-3.476-6.951a.94.94 0 0 0-1.682 0l-1.82 3.639a7.423 7.423 0 0 1-3.593-1.256 9.303 9.303 0 0 0 2.27-5.203h1.894a.94.94 0 0 0 0-1.881H9.456V3.94A.94.94 0 0 0 8.516 3Zm6.426 11.794a1.068 1.068 0 0 1-.02.039l-.703 1.407h3.924l-1.962-3.924-1.24 2.478Z" clip-rule="evenodd"/></svg> <select value="/preview/zh-cn/docs/reference/02-annotations/" autocomplete="off" class="astro-4yphtoen"> <option value="/preview/docs/reference/02-annotations/" class="astro-4yphtoen">English</option><option value="/preview/zh-cn/docs/reference/02-annotations/" selected class="astro-4yphtoen">中文</option> </select> <svg aria-hidden="true" class="icon caret astro-4yphtoen astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M17 9.17a1 1 0 0 0-1.41 0L12 12.71 8.46 9.17a1 1 0 1 0-1.41 1.42l4.24 4.24a1.002 1.002 0 0 0 1.42 0L17 10.59a1.002 1.002 0 0 0 0-1.42Z"/></svg> </label> </starlight-lang-select><script type="module">class s extends HTMLElement{constructor(){super();const e=this.querySelector("select");e&&(e.addEventListener("change",t=>{t.currentTarget instanceof HTMLSelectElement&&(window.location.pathname=t.currentTarget.value)}),window.addEventListener("pageshow",t=>{if(!t.persisted)return;const n=e.querySelector("option[selected]")?.index;n!==e.selectedIndex&&(e.selectedIndex=n??0)}))}}customElements.define("starlight-lang-select",s);</script> </div>  </div> </div> </div> </nav> <div class="main-frame astro-vrdttmbt">  <script type="module">const a=document.getElementById("starlight__sidebar"),n=a?.querySelector("sl-sidebar-state-persist"),o="sl-sidebar-state",i=()=>{let t=[];const e=n?.dataset.hash||"";try{const s=sessionStorage.getItem(o),r=JSON.parse(s||"{}");Array.isArray(r.open)&&r.hash===e&&(t=r.open)}catch{}return{hash:e,open:t,scroll:a?.scrollTop||0}},c=t=>{try{sessionStorage.setItem(o,JSON.stringify(t))}catch{}},d=()=>c(i()),l=(t,e)=>{const s=i();s.open[e]=t,c(s)};n?.addEventListener("click",t=>{if(!(t.target instanceof Element))return;const e=t.target.closest("summary")?.closest("details");if(!e)return;const s=e.querySelector("sl-sidebar-restore"),r=parseInt(s?.dataset.index||"");isNaN(r)||l(!e.open,r)});addEventListener("visibilitychange",()=>{document.visibilityState==="hidden"&&d()});addEventListener("pageHide",d);</script> <div class="lg:sl-flex astro-67yu43on"> <aside class="right-sidebar-container print:hidden astro-67yu43on"> <div class="right-sidebar astro-67yu43on"> <script type="module" src="/preview/assets/MobileTableOfContents.astro_astro_type_script_index_0_lang.C181hMzK.js"></script><script type="module" src="/preview/assets/TableOfContents.astro_astro_type_script_index_0_lang.CKWWgpjV.js"></script><div class="lg:sl-hidden astro-pb3aqygn"><mobile-starlight-toc data-min-h="2" data-max-h="3" class="astro-doynk5tl"><nav aria-labelledby="starlight__on-this-page--mobile" class="astro-doynk5tl"><details id="starlight__mobile-toc" class="astro-doynk5tl"><summary id="starlight__on-this-page--mobile" class="sl-flex astro-doynk5tl"><div class="toggle sl-flex astro-doynk5tl">本页内容<svg aria-hidden="true" class="caret astro-doynk5tl astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></div><span class="display-current astro-doynk5tl"></span></summary><div class="dropdown astro-doynk5tl"><ul class="isMobile astro-g2bywc46" style="--depth: 0;"> <li class="astro-g2bywc46" style="--depth: 0;"> <a href="#_top" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">概述</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#1-18-个公开注解总览矩阵" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">1. 18 个公开注解总览矩阵</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#2-逐项详细规范" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">2. 逐项详细规范</span> </a> <ul class="isMobile astro-g2bywc46" style="--depth: 1;"> <li class="astro-g2bywc46" style="--depth: 1;"> <a href="#21-allow" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.1 @allow</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#22-annotation" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.2 @annotation</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#23-cfg" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.3 @cfg</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#24-deny" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.4 @deny</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#25-deprecated" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.5 @deprecated</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#26-derive" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.6 @derive</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#27-expect" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.7 @expect</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#28-export" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.8 @export</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#29-hot" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.9 @hot</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#210-io" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.10 @io</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#211-json" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.11 @json</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#212-must_use" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.12 @must_use</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#213-no_alloc" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.13 @no_alloc</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#214-no_suspend" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.14 @no_suspend</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#215-pure" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.15 @pure</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#216-repr" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.16 @repr</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#217-test" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.17 @test</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#218-unique" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.18 @unique</span> </a>  </li> </ul>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#3-冲突与约束矩阵" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">3. 冲突与约束矩阵</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#4-内部保留注解与已退役历史注解" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">4. 内部保留注解与已退役历史注解</span> </a> <ul class="isMobile astro-g2bywc46" style="--depth: 1;"> <li class="astro-g2bywc46" style="--depth: 1;"> <a href="#41-官方分发包内部保留注解应用源码禁止使用" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">4.1 官方分发包内部保留注解（应用源码禁止使用）</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#42-已退役历史注解映射表" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">4.2 已退役历史注解映射表</span> </a>  </li> </ul>  </li> </ul> </div></details></nav></mobile-starlight-toc></div><div class="right-sidebar-panel sl-hidden lg:sl-block astro-pb3aqygn"><div class="sl-container astro-pb3aqygn"><starlight-toc data-min-h="2" data-max-h="3"><nav aria-labelledby="starlight__on-this-page"><h2 id="starlight__on-this-page">本页内容</h2><ul class="astro-g2bywc46" style="--depth: 0;"> <li class="astro-g2bywc46" style="--depth: 0;"> <a href="#_top" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">概述</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#1-18-个公开注解总览矩阵" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">1. 18 个公开注解总览矩阵</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#2-逐项详细规范" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">2. 逐项详细规范</span> </a> <ul class="astro-g2bywc46" style="--depth: 1;"> <li class="astro-g2bywc46" style="--depth: 1;"> <a href="#21-allow" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.1 @allow</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#22-annotation" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.2 @annotation</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#23-cfg" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.3 @cfg</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#24-deny" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.4 @deny</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#25-deprecated" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.5 @deprecated</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#26-derive" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.6 @derive</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#27-expect" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.7 @expect</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#28-export" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.8 @export</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#29-hot" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.9 @hot</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#210-io" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.10 @io</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#211-json" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.11 @json</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#212-must_use" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.12 @must_use</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#213-no_alloc" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.13 @no_alloc</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#214-no_suspend" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.14 @no_suspend</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#215-pure" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.15 @pure</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#216-repr" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.16 @repr</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#217-test" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.17 @test</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#218-unique" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">2.18 @unique</span> </a>  </li> </ul>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#3-冲突与约束矩阵" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">3. 冲突与约束矩阵</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 0;"> <a href="#4-内部保留注解与已退役历史注解" class="astro-g2bywc46" style="--depth: 0;"> <span class="astro-g2bywc46" style="--depth: 0;">4. 内部保留注解与已退役历史注解</span> </a> <ul class="astro-g2bywc46" style="--depth: 1;"> <li class="astro-g2bywc46" style="--depth: 1;"> <a href="#41-官方分发包内部保留注解应用源码禁止使用" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">4.1 官方分发包内部保留注解（应用源码禁止使用）</span> </a>  </li><li class="astro-g2bywc46" style="--depth: 1;"> <a href="#42-已退役历史注解映射表" class="astro-g2bywc46" style="--depth: 1;"> <span class="astro-g2bywc46" style="--depth: 1;">4.2 已退役历史注解映射表</span> </a>  </li> </ul>  </li> </ul> </nav></starlight-toc></div></div> </div> </aside> <div class="main-pane astro-67yu43on">  <main data-pagefind-body class="astro-bguv2lll" lang="zh-CN" dir="ltr">    <div class="content-panel astro-7nkwcw3z"> <div class="sl-container astro-7nkwcw3z"> <div class="page-head not-content"> <div class="page-head-top">   <div class="head-crumb"><a href="/preview/zh-cn/docs/">文档</a><span>/</span><a href="/preview/zh-cn/docs/#reference">语言参考与速查</a><span>/</span><span class="crumb-code">02</span></div>      </div> <h1 id="_top">全部 18 个公开 @ 注解权威参考</h1> <p class="page-lead">Kova v0.5.0 严格冻结的 18 个应用级公开注解完整规范：适用目标、参数 Schema、可重复性、编译期校验规则、冲突矩阵、内部保留注解与已退役历史注解。</p> </div> </div> </div>  <div class="content-panel astro-7nkwcw3z"> <div class="sl-container astro-7nkwcw3z"> <div class="sl-markdown-content"> <div class="doc-article"><p>Kova v0.5.0 将应用源码可使用的内置公开注解<strong>严格冻结在恰好 18 个（18/18 预算）</strong>。全部命名参数统一使用冒号 <code dir="auto">key: value</code> 语法；禁止使用 <code dir="auto">=</code> 传参。</p>
+<hr>
+<div class="sl-heading-wrapper level-h2"><h2 id="1-18-个公开注解总览矩阵">1. 18 个公开注解总览矩阵</h2><a class="sl-anchor-link" href="#1-18-个公开注解总览矩阵"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “1. 18 个公开注解总览矩阵”</span></a></div>
+<table>
+<thead>
+<tr>
+<th align="center">#</th>
+<th>注解</th>
+<th>可附着目标</th>
+<th align="center">可重复</th>
+<th>参数形式</th>
+<th>核心职责</th>
+<th>关键诊断码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">1</td>
+<td><code dir="auto">@allow</code></td>
+<td><code dir="auto">package</code> / 声明 / 语句 / <code dir="auto">return</code> / <code dir="auto">let</code></td>
+<td align="center">是</td>
+<td><code dir="auto">(&#x3C;rule>, reason: "&#x3C;非空>")</code></td>
+<td>静默指定 Lint 规则</td>
+<td><code dir="auto">E0805</code>/<code dir="auto">E0807</code>/<code dir="auto">E0808</code></td>
+</tr>
+<tr>
+<td align="center">2</td>
+<td><code dir="auto">@annotation</code></td>
+<td><code dir="auto">struct</code>（纯值）</td>
+<td align="center">否</td>
+<td><code dir="auto">(targets: [...], repeatable: bool)</code></td>
+<td>声明自定义类型化注解 Schema</td>
+<td><code dir="auto">E0804</code>/<code dir="auto">E0801</code>/<code dir="auto">E0802</code>/<code dir="auto">E0803</code></td>
+</tr>
+<tr>
+<td align="center">3</td>
+<td><code dir="auto">@cfg</code></td>
+<td><code dir="auto">package</code> / 项声明 / <code dir="auto">field</code> / <code dir="auto">variant</code></td>
+<td align="center">是</td>
+<td><code dir="auto">(target_os/arch/family/pointer_width)</code></td>
+<td>按目标平台谓词条件编译</td>
+<td><code dir="auto">E0803</code></td>
+</tr>
+<tr>
+<td align="center">4</td>
+<td><code dir="auto">@deny</code></td>
+<td><code dir="auto">package</code> / 声明 / 语句 / <code dir="auto">return</code> / <code dir="auto">let</code></td>
+<td align="center">是</td>
+<td><code dir="auto">(&#x3C;rule>)</code></td>
+<td>将指定 Lint 提升为编译错误</td>
+<td><code dir="auto">E0809</code>/<code dir="auto">E0807</code>/<code dir="auto">E0808</code></td>
+</tr>
+<tr>
+<td align="center">5</td>
+<td><code dir="auto">@deprecated</code></td>
+<td><code dir="auto">fn</code>/<code dir="auto">struct</code>/<code dir="auto">enum</code>/<code dir="auto">trait</code>/<code dir="auto">field</code>/<code dir="auto">variant</code>/<code dir="auto">type</code>/<code dir="auto">const</code></td>
+<td align="center">否</td>
+<td><code dir="auto">(since: ..., note: ..., replace_with: ...)</code></td>
+<td>标记废弃声明并告警调用方</td>
+<td><code dir="auto">W0110</code>/<code dir="auto">E0803</code></td>
+</tr>
+<tr>
+<td align="center">6</td>
+<td><code dir="auto">@derive</code></td>
+<td><code dir="auto">struct</code>、<code dir="auto">enum</code></td>
+<td align="center">是</td>
+<td><code dir="auto">(Eq, Hash, Clone, Debug, Display, Json, ...)</code></td>
+<td>确定性生成 Trait 实现与布局见证</td>
+<td><code dir="auto">E0825</code>/<code dir="auto">E0826</code>/<code dir="auto">E0946</code></td>
+</tr>
+<tr>
+<td align="center">7</td>
+<td><code dir="auto">@expect</code></td>
+<td><code dir="auto">package</code> / 声明 / 语句 / <code dir="auto">return</code> / <code dir="auto">let</code></td>
+<td align="center">是</td>
+<td><code dir="auto">(&#x3C;rule>, reason: "&#x3C;非空>")</code></td>
+<td>静默预期 Lint 并校验其确实触发</td>
+<td><code dir="auto">E0805</code>/<code dir="auto">E0807</code>/<code dir="auto">unfulfilled_expect</code></td>
+</tr>
+<tr>
+<td align="center">8</td>
+<td><code dir="auto">@export</code></td>
+<td><code dir="auto">fn</code>（非泛型自由函数）</td>
+<td align="center">否</td>
+<td>无参 或 <code dir="auto">("c_symbol")</code></td>
+<td>以 C ABI 导出符号</td>
+<td><code dir="auto">E0817</code>/<code dir="auto">E0818</code></td>
+</tr>
+<tr>
+<td align="center">9</td>
+<td><code dir="auto">@hot</code></td>
+<td><code dir="auto">fn</code></td>
+<td align="center">否</td>
+<td>无参</td>
+<td>发射 LLVM <code dir="auto">hot</code> 优化提示并引导性能 Lint</td>
+<td><code dir="auto">E0803</code></td>
+</tr>
+<tr>
+<td align="center">10</td>
+<td><code dir="auto">@io</code></td>
+<td><code dir="auto">fn</code></td>
+<td align="center">否</td>
+<td>无参</td>
+<td>显式声明函数执行 I/O 副作用</td>
+<td><code dir="auto">E0802</code>/<code dir="auto">E0238</code></td>
+</tr>
+<tr>
+<td align="center">11</td>
+<td><code dir="auto">@json</code></td>
+<td><code dir="auto">struct</code>、<code dir="auto">enum</code>、<code dir="auto">field</code>、<code dir="auto">variant</code></td>
+<td align="center">否</td>
+<td>线格式命名选项</td>
+<td>配置 <code dir="auto">@derive(Json)</code> 序列化映射</td>
+<td><code dir="auto">E0803</code>/<code dir="auto">E0828</code></td>
+</tr>
+<tr>
+<td align="center">12</td>
+<td><code dir="auto">@must_use</code></td>
+<td><code dir="auto">fn</code>、<code dir="auto">struct</code>、<code dir="auto">enum</code></td>
+<td align="center">否</td>
+<td><code dir="auto">("原因")</code></td>
+<td>要求调用方检查或 <code dir="auto">let _ =</code> 显式忽略</td>
+<td><code dir="auto">W0109</code>/<code dir="auto">E0803</code></td>
+</tr>
+<tr>
+<td align="center">13</td>
+<td><code dir="auto">@no_alloc</code></td>
+<td><code dir="auto">fn</code>、函数类型 <code dir="auto">fn(...)</code></td>
+<td align="center">否</td>
+<td>无参</td>
+<td>静态禁止函数体及可达调用链触发堆分配</td>
+<td><code dir="auto">E0219</code></td>
+</tr>
+<tr>
+<td align="center">14</td>
+<td><code dir="auto">@no_suspend</code></td>
+<td><code dir="auto">fn</code>、函数类型 <code dir="auto">fn(...)</code></td>
+<td align="center">否</td>
+<td>无参</td>
+<td>静态禁止函数体及可达调用链挂起</td>
+<td><code dir="auto">E0220</code></td>
+</tr>
+<tr>
+<td align="center">15</td>
+<td><code dir="auto">@pure</code></td>
+<td><code dir="auto">fn</code>、函数类型 <code dir="auto">fn(...)</code></td>
+<td align="center">否</td>
+<td>无参</td>
+<td>声明函数或回调无可观测副作用</td>
+<td><code dir="auto">E0209</code>/<code dir="auto">E0802</code></td>
+</tr>
+<tr>
+<td align="center">16</td>
+<td><code dir="auto">@repr</code></td>
+<td><code dir="auto">struct</code>、<code dir="auto">enum</code>、<code dir="auto">field</code></td>
+<td align="center">否</td>
+<td><code dir="auto">.c</code>/<code dir="auto">.packed</code>/<code dir="auto">.transparent</code>/<code dir="auto">.u8</code>..<code dir="auto">/.i32</code>/<code dir="auto">align: N</code></td>
+<td>控制内存布局、枚举判别式宽度与对齐</td>
+<td><code dir="auto">E0815</code>/<code dir="auto">E0816</code></td>
+</tr>
+<tr>
+<td align="center">17</td>
+<td><code dir="auto">@test</code></td>
+<td><code dir="auto">fn</code></td>
+<td align="center">否</td>
+<td>无参 / <code dir="auto">("名称")</code> / <code dir="auto">("名称", todo: "原因")</code></td>
+<td>注册 <code dir="auto">kova test</code> 测试函数</td>
+<td><code dir="auto">E0803</code>/<code dir="auto">E0810</code></td>
+</tr>
+<tr>
+<td align="center">18</td>
+<td><code dir="auto">@unique</code></td>
+<td><code dir="auto">struct</code>、<code dir="auto">enum</code></td>
+<td align="center">否</td>
+<td>无参</td>
+<td>标记为线性仅移动（move-only）资源类型</td>
+<td><code dir="auto">E0709</code>/<code dir="auto">E0713</code>/<code dir="auto">E0714</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong><code dir="auto">kova fmt</code> 效应注解规范顺序</strong>：同一函数上的四个静态效应注解由格式化器自动按 <code dir="auto">@pure</code> → <code dir="auto">@no_alloc</code> → <code dir="auto">@no_suspend</code> → <code dir="auto">@io</code> 排序。</p>
+</blockquote>
+<hr>
+<div class="sl-heading-wrapper level-h2"><h2 id="2-逐项详细规范">2. 逐项详细规范</h2><a class="sl-anchor-link" href="#2-逐项详细规范"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “2. 逐项详细规范”</span></a></div>
+<div class="sl-heading-wrapper level-h3"><h3 id="21-allow">2.1 <code dir="auto">@allow</code></h3><a class="sl-anchor-link" href="#21-allow"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “2.1 @allow”</span></a></div>
+<ul>
+<li><strong>语法</strong>：<code dir="auto">@allow(&#x3C;rule>, reason: "&#x3C;非空理由>")</code></li>
+<li><strong>适用目标</strong>：<code dir="auto">package</code>、所有顶层/成员声明、语句、<code dir="auto">return</code>、<code dir="auto">let</code>（可重复）</li>
+<li><strong>编译期规则</strong>：
+<ul>
+<li><code dir="auto">&#x3C;rule></code> 可填诊断代码（如 <code dir="auto">W1201</code>）或规则 slug（如 <code dir="auto">must_use</code>、<code dir="auto">experimental</code>）。</li>
+<li>缺失或空白 <code dir="auto">reason:</code> 触发硬错误 <code dir="auto">E0805</code>（及 <code dir="auto">W1205</code>）。</li>
+<li>禁止用于豁免任何 <code dir="auto">E0xxx</code> 硬编译错误（触发 <code dir="auto">E0807</code>）；未知规则名报 <code dir="auto">E0808</code>。</li>
+</ul>
+</li>
+</ul>
+<div class="sl-heading-wrapper level-h3"><h3 id="22-annotation">2.2 <code dir="auto">@annotation</code></h3><a class="sl-anchor-link" href="#22-annotation"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “2.2 @annotation”</span></a></div>
+<ul>
+<li><strong>语法</strong>：<code dir="auto">@annotation(targets: [.fn, .field], repeatable: false)</code></li>
+<li><strong>适用目标</strong>：仅纯值 <code dir="auto">struct</code>（不可重复）</li>
+<li><strong>编译期规则</strong>：
+<ul>
+<li>目标 <code dir="auto">struct</code> 不得标注 <code dir="auto">@unique</code>，且全部字段必须为纯值类型（禁止含 <code dir="auto">@unique</code>、视图、trait 对象或闭包），否则报 <code dir="auto">E0804</code>。</li>
+<li><code dir="auto">repeatable</code> 默认为 <code dir="auto">false</code>；未设为 <code dir="auto">true</code> 时在同一声明重复应用自定义注解报 <code dir="auto">E0802</code>。</li>
+<li><code dir="auto">targets</code> 限定允许附着的目标种类（如 <code dir="auto">.fn</code>、<code dir="auto">.struct</code>、<code dir="auto">.enum</code>、<code dir="auto">.field</code> 等），误用报 <code dir="auto">E0801</code>。</li>
+<li>自定义注解实例化参数由 <code dir="auto">ComptimeVM</code> 执行编译期类型检查与求值；字段类型为 <code dir="auto">Option[T]</code> 时允许直接写裸值（自动包装为 <code dir="auto">Some(...)</code>）；遗漏必填字段或传未知键报 <code dir="auto">E0803</code>。</li>
+<li>跨包引用的自定义注解结构体须声明为 <code dir="auto">pub</code>，支持 <code dir="auto">@pkg.AnnotationName(...)</code> 限定调用。</li>
+</ul>
+</li>
+</ul>
+<div class="sl-heading-wrapper level-h3"><h3 id="23-cfg">2.3 <code dir="auto">@cfg</code></h3><a class="sl-anchor-link" href="#23-cfg"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “2.3 @cfg”</span></a></div>
+<ul>
+<li><strong>语法</strong>：<code dir="auto">@cfg(target_os: "linux", target_arch: "x86_64")</code></li>
+<li><strong>适用目标</strong>：<code dir="auto">package</code>、所有项声明、<code dir="auto">field</code>、<code dir="auto">variant</code>（可重复，多个 <code dir="auto">@cfg</code> 取逻辑与）</li>
+<li><strong>支持谓词</strong>：</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>谓词名</th>
+<th>值类型</th>
+<th>合法取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="auto">target_os</code></td>
+<td><code dir="auto">String</code></td>
+<td><code dir="auto">"linux"</code>、<code dir="auto">"macos"</code>、<code dir="auto">"windows"</code></td>
+</tr>
+<tr>
+<td><code dir="auto">target_arch</code></td>
+<td><code dir="auto">String</code></td>
+<td><code dir="auto">"x86_64"</code>、<code dir="auto">"aarch64"</code>、<code dir="auto">"wasm32"</code>、<code dir="auto">"wasm64"</code></td>
+</tr>
+<tr>
+<td><code dir="auto">target_family</code></td>
+<td><code dir="auto">String</code></td>
+<td><code dir="auto">"native"</code>、<code dir="auto">"wasm"</code></td>
+</tr>
+<tr>
+<td><code dir="auto">pointer_width</code></td>
+<td>整数</td>
+<td><code dir="auto">32</code>、<code dir="auto">64</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>编译期规则</strong>：谓词键或取值非法报 <code dir="auto">E0803</code>；未激活分支跳过体与类型检查，可通过 <code dir="auto">kova check --all-targets</code> 覆盖多目标校验。</li>
+</ul>
+<div class="sl-heading-wrapper level-h3"><h3 id="24-deny">2.4 <code dir="auto">@deny</code></h3><a class="sl-anchor-link" href="#24-deny"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “2.4 @deny”</span></a></div>
+<ul>
+<li><strong>语法</strong>：<code dir="auto">@deny(&#x3C;rule>)</code></li>
+<li><strong>适用目标</strong>：<code dir="auto">package</code>、声明、语句、<code dir="auto">return</code>、<code dir="auto">let</code>（可重复）</li>
+<li><strong>编译期规则</strong>：将指定 Lint 提升为硬错误 <code dir="auto">E0809</code>；不可作用于 <code dir="auto">E0xxx</code>（<code dir="auto">E0807</code>）；未知规则报 <code dir="auto">E0808</code>。</li>
+</ul>
+<div class="sl-heading-wrapper level-h3"><h3 id="25-deprecated">2.5 <code dir="auto">@deprecated</code></h3><a class="sl-anchor-link" href="#25-deprecated"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “2.5 @deprecated”</span></a></div>
+<ul>
+<li><strong>语法</strong>：<code dir="auto">@deprecated(since: "0.5.0", note: "说明", replace_with: "新符号")</code></li>
+<li><strong>适用目标</strong>：<code dir="auto">fn</code>、<code dir="auto">struct</code>、<code dir="auto">enum</code>、<code dir="auto">trait</code>、<code dir="auto">field</code>、<code dir="auto">variant</code>、<code dir="auto">type</code>、<code dir="auto">const</code>（不可重复）</li>
+<li><strong>编译期规则</strong>：三个命名字符串参数均为可选，重复键或未知键报 <code dir="auto">E0803</code>；调用点触发 <code dir="auto">W0110</code>（<code dir="auto">deprecated</code>）。</li>
+</ul>
+<div class="sl-heading-wrapper level-h3"><h3 id="26-derive">2.6 <code dir="auto">@derive</code></h3><a class="sl-anchor-link" href="#26-derive"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “2.6 @derive”</span></a></div>
+<ul>
+<li><strong>语法</strong>：<code dir="auto">@derive(&#x3C;Recipe1>, &#x3C;Recipe2>, ...)</code></li>
+<li><strong>适用目标</strong>：<code dir="auto">struct</code>、<code dir="auto">enum</code>（可重复）</li>
+<li><strong>内置配方清单</strong>：</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>分类</th>
+<th>配方</th>
+<th>生成内容与约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>通用行为</strong></td>
+<td><code dir="auto">Eq</code></td>
+<td>生成 <code dir="auto">eq</code> 与结构相等支持（若字段不支持报 <code dir="auto">E0715</code>）</td>
+</tr>
+<tr>
+<td><strong>通用行为</strong></td>
+<td><code dir="auto">Hash</code></td>
+<td>生成 <code dir="auto">hash</code>（用于 <code dir="auto">HashMap</code> / <code dir="auto">HashSet</code> 键）</td>
+</tr>
+<tr>
+<td><strong>通用行为</strong></td>
+<td><code dir="auto">Clone</code></td>
+<td>生成显式值克隆方法 <code dir="auto">clone</code></td>
+</tr>
+<tr>
+<td><strong>通用行为</strong></td>
+<td><code dir="auto">Debug</code></td>
+<td>生成 <code dir="auto">debug_str</code>，支持 <code dir="auto">f"{val:?}"</code>（缺失报 <code dir="auto">E0833</code>）</td>
+</tr>
+<tr>
+<td><strong>通用行为</strong></td>
+<td><code dir="auto">Display</code></td>
+<td>生成 <code dir="auto">to_string</code> 人类可读格式化</td>
+</tr>
+<tr>
+<td><strong>通用行为</strong></td>
+<td><code dir="auto">Json</code></td>
+<td>生成序列化/反序列化方法（配合 <code dir="auto">@json</code>；枚举采用带标签数组 <code dir="auto">[Tag, ...]</code>）</td>
+</tr>
+<tr>
+<td><strong>布局见证</strong></td>
+<td><code dir="auto">BitwiseCopy</code></td>
+<td>静态见证类型可按位安全复制</td>
+</tr>
+<tr>
+<td><strong>布局见证</strong></td>
+<td><code dir="auto">AnyBitPattern</code></td>
+<td>静态见证任意位模式合法；<strong>必须配合 <code dir="auto">@repr(.c)</code></strong>（否则报 <code dir="auto">E0946</code>）</td>
+</tr>
+<tr>
+<td><strong>布局见证</strong></td>
+<td><code dir="auto">NoPadding</code></td>
+<td>静态验证字段间及尾部无未初始化填充字节</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>编译期规则</strong>：派生方法与手写方法重名报 <code dir="auto">E0825</code>；递归派生闭环报 <code dir="auto">E0826</code>；缺少依赖 Trait 报 <code dir="auto">E0827</code>。</li>
+</ul>
+<div class="sl-heading-wrapper level-h3"><h3 id="27-expect">2.7 <code dir="auto">@expect</code></h3><a class="sl-anchor-link" href="#27-expect"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “2.7 @expect”</span></a></div>
+<ul>
+<li><strong>语法</strong>：<code dir="auto">@expect(&#x3C;rule>, reason: "&#x3C;非空理由>")</code></li>
+<li><strong>适用目标</strong>：<code dir="auto">package</code>、声明、语句、<code dir="auto">return</code>、<code dir="auto">let</code>（可重复）</li>
+<li><strong>编译期规则</strong>：静默预期内的 Lint 并在编译结束时核验该 Lint 确实至少触发一次；若未触发则报告 <code dir="auto">unfulfilled_expect</code>。缺失 <code dir="auto">reason:</code> 报 <code dir="auto">E0805</code>；不可用于 <code dir="auto">E0xxx</code>（<code dir="auto">E0807</code>）。</li>
+</ul>
+<div class="sl-heading-wrapper level-h3"><h3 id="28-export">2.8 <code dir="auto">@export</code></h3><a class="sl-anchor-link" href="#28-export"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “2.8 @export”</span></a></div>
+<ul>
+<li><strong>语法</strong>：<code dir="auto">@export</code> 或 <code dir="auto">@export("c_symbol_name")</code></li>
+<li><strong>适用目标</strong>：非泛型自由 <code dir="auto">fn</code>（不可重复）</li>
+<li><strong>编译期规则</strong>：
+<ul>
+<li>禁止用于 <code dir="auto">main</code>、方法（带 <code dir="auto">self</code>/<code dir="auto">mut self</code>/<code dir="auto">move self</code>）、泛型函数、含 <code dir="auto">mut</code> 或 <code dir="auto">move</code> 形参的函数，以及签名含非 C ABI 类型的函数（违反报 <code dir="auto">E0817</code>）。</li>
+<li>导出的 C 符号名必须为合法 C 标识符且不与标准关键字冲突；重复符号报 <code dir="auto">E0818</code>。</li>
+<li>旧版 <code dir="auto">@export(symbol = "...")</code> / <code dir="auto">@export(name = "...")</code> 已废止，必须使用位置字符串 <code dir="auto">@export("...")</code>。</li>
+</ul>
+</li>
+</ul>
+<div class="sl-heading-wrapper level-h3"><h3 id="29-hot">2.9 <code dir="auto">@hot</code></h3><a class="sl-anchor-link" href="#29-hot"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “2.9 @hot”</span></a></div>
+<ul>
+<li><strong>语法</strong>：<code dir="auto">@hot</code>（无参数；传参报 <code dir="auto">E0803</code>）</li>
+<li><strong>适用目标</strong>：<code dir="auto">fn</code>（不可重复）</li>
+<li><strong>编译期规则</strong>：向 LLVM 后端发射 <code dir="auto">hot</code> 属性，并引导性能 Lint 检查该路径下的内联与大值拷贝开销。</li>
+</ul>
+<div class="sl-heading-wrapper level-h3"><h3 id="210-io">2.10 <code dir="auto">@io</code></h3><a class="sl-anchor-link" href="#210-io"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “2.10 @io”</span></a></div>
+<ul>
+<li><strong>语法</strong>：<code dir="auto">@io</code>（无参数）</li>
+<li><strong>适用目标</strong>：<code dir="auto">fn</code>（不可重复）</li>
+<li><strong>编译期规则</strong>：显式声明函数执行 I/O 副作用；与 <code dir="auto">@pure</code> 互斥（报 <code dir="auto">E0802</code>）；在接口重写/Trait 实现时参与效应契约检查（<code dir="auto">E0238</code>）。</li>
+</ul>
+<div class="sl-heading-wrapper level-h3"><h3 id="211-json">2.11 <code dir="auto">@json</code></h3><a class="sl-anchor-link" href="#211-json"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “2.11 @json”</span></a></div>
+<ul>
+<li><strong>语法与适用目标矩阵</strong>（不可重复，需配合 <code dir="auto">@derive(Json)</code> 使用）：</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>可用目标</th>
+<th>类型/默认值</th>
+<th>语义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="auto">transparent</code></td>
+<td><code dir="auto">struct</code></td>
+<td>标志</td>
+<td>新类型包装直接透传其唯一公开字段的 JSON 表示</td>
+</tr>
+<tr>
+<td><code dir="auto">decoder: "fn_name"</code></td>
+<td><code dir="auto">struct</code>、<code dir="auto">field</code></td>
+<td><code dir="auto">String</code></td>
+<td>指定自定义反序列化方法名</td>
+</tr>
+<tr>
+<td><code dir="auto">rename: "wire_name"</code></td>
+<td><code dir="auto">field</code>、<code dir="auto">variant</code></td>
+<td><code dir="auto">String</code></td>
+<td>覆盖 JSON 线格式键名或枚举变体标签</td>
+</tr>
+<tr>
+<td><code dir="auto">aliases: ["a", "b"]</code></td>
+<td><code dir="auto">field</code>、<code dir="auto">variant</code></td>
+<td><code dir="auto">[]String</code></td>
+<td>反序列化时额外接受的历史别名列表</td>
+</tr>
+<tr>
+<td><code dir="auto">omit_none</code></td>
+<td><code dir="auto">field</code></td>
+<td>标志</td>
+<td><code dir="auto">Option[T]</code> 为 <code dir="auto">None</code> 时序列化省略该键</td>
+</tr>
+<tr>
+<td><code dir="auto">skip_serializing</code></td>
+<td><code dir="auto">field</code></td>
+<td>标志</td>
+<td>序列化时跳过该字段</td>
+</tr>
+<tr>
+<td><code dir="auto">skip_deserializing</code></td>
+<td><code dir="auto">field</code></td>
+<td>标志</td>
+<td>反序列化时跳过该字段（需默认值或 <code dir="auto">Option</code>）</td>
+</tr>
+<tr>
+<td><code dir="auto">flatten</code></td>
+<td><code dir="auto">field</code></td>
+<td>标志</td>
+<td>将嵌套结构体字段展平到外层 JSON 对象</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>编译期规则</strong>：选项与目标不匹配或非法键报 <code dir="auto">E0803</code>；线协议形状冲突报 <code dir="auto">E0828</code>。</li>
+</ul>
+<div class="sl-heading-wrapper level-h3"><h3 id="212-must_use">2.12 <code dir="auto">@must_use</code></h3><a class="sl-anchor-link" href="#212-must_use"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “2.12 @must_use”</span></a></div>
+<ul>
+<li><strong>语法</strong>：<code dir="auto">@must_use("检查返回值或显式丢弃")</code>（或无参标记形式）</li>
+<li><strong>适用目标</strong>：<code dir="auto">fn</code>、<code dir="auto">struct</code>、<code dir="auto">enum</code>（不可重复）</li>
+<li><strong>编译期规则</strong>：若提供参数，必须为单个位置字符串（否则报 <code dir="auto">E0803</code>）；调用方忽略返回值且未使用 <code dir="auto">let _ = ...</code> 时触发 <code dir="auto">W0109</code>（在 <code dir="auto">--preset=agent</code> 中默认升级为错误）。</li>
+</ul>
+<div class="sl-heading-wrapper level-h3"><h3 id="213-no_alloc">2.13 <code dir="auto">@no_alloc</code></h3><a class="sl-anchor-link" href="#213-no_alloc"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “2.13 @no_alloc”</span></a></div>
+<ul>
+<li><strong>语法</strong>：<code dir="auto">@no_alloc</code>（无参数）</li>
+<li><strong>适用目标</strong>：<code dir="auto">fn</code>、函数类型 <code dir="auto">fn(...) -> ...</code>（不可重复）</li>
+<li><strong>编译期规则</strong>：静态传递检查函数体及全部可达被调函数（包括回调实参）不触发任何堆分配；违反报 <code dir="auto">E0219</code>（可用 <code dir="auto">--explain-trace=E0219</code> 展开调用链）。</li>
+</ul>
+<div class="sl-heading-wrapper level-h3"><h3 id="214-no_suspend">2.14 <code dir="auto">@no_suspend</code></h3><a class="sl-anchor-link" href="#214-no_suspend"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “2.14 @no_suspend”</span></a></div>
+<ul>
+<li><strong>语法</strong>：<code dir="auto">@no_suspend</code>（无参数）</li>
+<li><strong>适用目标</strong>：<code dir="auto">fn</code>、函数类型 <code dir="auto">fn(...) -> ...</code>（不可重复）</li>
+<li><strong>编译期规则</strong>：静态传递检查函数体及全部可达被调函数不触发任何协程挂起或等待；违反报 <code dir="auto">E0220</code>；在 <code dir="auto">@sync_lock_guard</code> 持锁区间或 <code dir="auto">match</code> 守卫中自动强制生效（<code dir="auto">E0975</code> / <code dir="auto">E0845</code>）。</li>
+</ul>
+<div class="sl-heading-wrapper level-h3"><h3 id="215-pure">2.15 <code dir="auto">@pure</code></h3><a class="sl-anchor-link" href="#215-pure"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “2.15 @pure”</span></a></div>
+<ul>
+<li><strong>语法</strong>：<code dir="auto">@pure</code>（无参数）</li>
+<li><strong>适用目标</strong>：<code dir="auto">fn</code>、函数类型 <code dir="auto">fn(...) -> ...</code>（不可重复）</li>
+<li><strong>编译期规则</strong>：静态声明函数无可观测副作用（无 I/O、无可变全局/外部状态修改）；违反报 <code dir="auto">E0209</code>，与 <code dir="auto">@io</code> 互斥报 <code dir="auto">E0802</code>。</li>
+</ul>
+<div class="sl-heading-wrapper level-h3"><h3 id="216-repr">2.16 <code dir="auto">@repr</code></h3><a class="sl-anchor-link" href="#216-repr"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “2.16 @repr”</span></a></div>
+<ul>
+<li><strong>语法与适用目标</strong>：
+<ul>
+<li><code dir="auto">struct</code>：<code dir="auto">@repr(.c)</code>、<code dir="auto">@repr(.packed)</code>、<code dir="auto">@repr(.transparent)</code>、<code dir="auto">@repr(align: N)</code>、<code dir="auto">@repr(.c, align: N)</code></li>
+<li><code dir="auto">enum</code>：<code dir="auto">@repr(.c)</code>、<code dir="auto">@repr(.u8)</code>、<code dir="auto">@repr(.u16)</code>、<code dir="auto">@repr(.u32)</code>、<code dir="auto">@repr(.u64)</code>、<code dir="auto">@repr(.i32)</code>，可叠加 <code dir="auto">align: N</code></li>
+<li><code dir="auto">field</code>：<code dir="auto">@repr(align: N)</code></li>
+</ul>
+</li>
+<li><strong>编译期规则</strong>：
+<ul>
+<li><code dir="auto">align: N</code> 中 <code dir="auto">N</code> 必须为 <code dir="auto">1..4096</code> 之间的 2 的幂（超出报 <code dir="auto">E0816</code>，非 2 的幂报 <code dir="auto">E0815</code>）。</li>
+<li><code dir="auto">@repr(.transparent)</code> 要求结构体恰好包含一个非零大小字段（否则报 <code dir="auto">E0815</code>）。</li>
+<li>枚举判别式宽度不足以容纳变体值时报 <code dir="auto">E0815</code>。</li>
+</ul>
+</li>
+</ul>
+<div class="sl-heading-wrapper level-h3"><h3 id="217-test">2.17 <code dir="auto">@test</code></h3><a class="sl-anchor-link" href="#217-test"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “2.17 @test”</span></a></div>
+<ul>
+<li><strong>语法</strong>：<code dir="auto">@test</code>、<code dir="auto">@test("显示名称")</code>、<code dir="auto">@test("显示名称", todo: "原因")</code></li>
+<li><strong>适用目标</strong>：<code dir="auto">fn</code>（不可重复）</li>
+<li><strong>编译期规则</strong>：注册由 <code dir="auto">kova test</code> 发现的测试函数；<code dir="auto">todo:</code> 必须为非空字符串且仅允许用于 <code dir="auto">@test</code>（否则报 <code dir="auto">E0803</code>）；带 <code dir="auto">todo:</code> 的测试若意外通过则报 <code dir="auto">E0810</code>（强制移除过期 <code dir="auto">todo:</code>）。</li>
+</ul>
+<div class="sl-heading-wrapper level-h3"><h3 id="218-unique">2.18 <code dir="auto">@unique</code></h3><a class="sl-anchor-link" href="#218-unique"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “2.18 @unique”</span></a></div>
+<ul>
+<li><strong>语法</strong>：<code dir="auto">@unique</code>（无参数）</li>
+<li><strong>适用目标</strong>：<code dir="auto">struct</code>、<code dir="auto">enum</code>（不可重复）</li>
+<li><strong>编译期规则</strong>：标记为线性仅移动资源类型：
+<ul>
+<li>禁止隐式按值拷贝；</li>
+<li>作用域退出前未消费（未 <code dir="auto">move</code>、未解构、未调用 <code dir="auto">destroy(move self)</code>）报 <code dir="auto">E0709</code>；</li>
+<li>只能从自有绑定或可变可写自有位置移出（<code dir="auto">E0713</code>）；</li>
+<li>禁止放入共享引用位置（<code dir="auto">E0714</code>）。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<div class="sl-heading-wrapper level-h2"><h2 id="3-冲突与约束矩阵">3. 冲突与约束矩阵</h2><a class="sl-anchor-link" href="#3-冲突与约束矩阵"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “3. 冲突与约束矩阵”</span></a></div>
+<table>
+<thead>
+<tr>
+<th>组合 / 条件</th>
+<th align="center">结果</th>
+<th>诊断码</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="auto">@pure</code> + <code dir="auto">@io</code></td>
+<td align="center"><strong>禁止</strong></td>
+<td><code dir="auto">E0802</code></td>
+<td>纯计算与 I/O 语义直接冲突</td>
+</tr>
+<tr>
+<td><code dir="auto">@annotation</code> + <code dir="auto">@unique</code></td>
+<td align="center"><strong>禁止</strong></td>
+<td><code dir="auto">E0804</code></td>
+<td>自定义注解 Schema 必须为纯值类型</td>
+</tr>
+<tr>
+<td><code dir="auto">@annotation</code> 含 <code dir="auto">@unique</code>/视图/<code dir="auto">dyn</code>/闭包字段</td>
+<td align="center"><strong>禁止</strong></td>
+<td><code dir="auto">E0804</code></td>
+<td>自定义注解字段须可由 <code dir="auto">ComptimeVM</code> 纯值求值</td>
+</tr>
+<tr>
+<td><code dir="auto">@derive(AnyBitPattern)</code> 缺 <code dir="auto">@repr(.c)</code></td>
+<td align="center"><strong>禁止</strong></td>
+<td><code dir="auto">E0946</code></td>
+<td>全位模式见证要求先锁定标准 C 布局</td>
+</tr>
+<tr>
+<td><code dir="auto">@repr(.transparent)</code> 非单一非零字段</td>
+<td align="center"><strong>禁止</strong></td>
+<td><code dir="auto">E0815</code></td>
+<td>透明包装必须且只能有一个非零大小字段</td>
+</tr>
+<tr>
+<td><code dir="auto">@export</code> 用于 <code dir="auto">main</code>/方法/泛型/<code dir="auto">mut</code>/<code dir="auto">move</code></td>
+<td align="center"><strong>禁止</strong></td>
+<td><code dir="auto">E0817</code></td>
+<td>仅限非泛型、纯值参数自由函数</td>
+</tr>
+<tr>
+<td><code dir="auto">@allow</code> / <code dir="auto">@expect</code> 缺少非空 <code dir="auto">reason:</code></td>
+<td align="center"><strong>禁止</strong></td>
+<td><code dir="auto">E0805</code></td>
+<td>必须提供可审计豁免理由</td>
+</tr>
+<tr>
+<td><code dir="auto">@allow</code> / <code dir="auto">@expect</code> / <code dir="auto">@deny</code> 作用于 <code dir="auto">E0xxx</code></td>
+<td align="center"><strong>禁止</strong></td>
+<td><code dir="auto">E0807</code></td>
+<td>硬编译错误永不可豁免或改写级别</td>
+</tr>
+<tr>
+<td>不可重复注解重复附着同一目标</td>
+<td align="center"><strong>禁止</strong></td>
+<td><code dir="auto">E0802</code></td>
+<td>仅 <code dir="auto">@allow</code>/<code dir="auto">@cfg</code>/<code dir="auto">@deny</code>/<code dir="auto">@derive</code>/<code dir="auto">@expect</code> 及 <code dir="auto">repeatable: true</code> 自定义注解可重复</td>
+</tr>
+<tr>
+<td>自定义 <code dir="auto">@annotation</code> 参数传 <code dir="auto">=</code> 而非 <code dir="auto">:</code></td>
+<td align="center"><strong>禁止</strong></td>
+<td><code dir="auto">E0803</code></td>
+<td>全语言统一 <code dir="auto">key: value</code> 命名参数语法</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<div class="sl-heading-wrapper level-h2"><h2 id="4-内部保留注解与已退役历史注解">4. 内部保留注解与已退役历史注解</h2><a class="sl-anchor-link" href="#4-内部保留注解与已退役历史注解"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “4. 内部保留注解与已退役历史注解”</span></a></div>
+<div class="sl-heading-wrapper level-h3"><h3 id="41-官方分发包内部保留注解应用源码禁止使用">4.1 官方分发包内部保留注解（应用源码禁止使用）</h3><a class="sl-anchor-link" href="#41-官方分发包内部保留注解应用源码禁止使用"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “4.1 官方分发包内部保留注解（应用源码禁止使用）”</span></a></div>
+<p>以下注解保留给编译器、标准库（<code dir="auto">std.*</code>）、契约层（<code dir="auto">std.contracts</code>）与运行时实现；外部应用源码误用将触发 <code dir="auto">E0920</code> / <code dir="auto">E0922</code> / <code dir="auto">E0928</code>：</p>
+<ul>
+<li><strong>包边界与运行时标记</strong>：<code dir="auto">@experimental</code>（<code dir="auto">E0920</code>）、<code dir="auto">@internal</code>、<code dir="auto">@doc(hidden)</code>、<code dir="auto">@sync_lock_guard</code>、<code dir="auto">@thread_local</code>（<code dir="auto">E0928</code>）、<code dir="auto">@no_sanitize</code>（<code dir="auto">E0922</code>）、<code dir="auto">@domain_entry</code>、<code dir="auto">@effects_of</code>、<code dir="auto">@composition_root</code>、<code dir="auto">@cache_invariant</code>、<code dir="auto">@inline(always)</code>、<code dir="auto">@sensitive</code>。</li>
+<li><strong>形式化规约注解（<code dir="auto">std.contracts</code>）</strong>：<code dir="auto">@requires</code>、<code dir="auto">@ensures</code>、<code dir="auto">@loop_invariant</code>、<code dir="auto">@decreases</code>、<code dir="auto">@model_invariant</code>、<code dir="auto">@proves</code>、<code dir="auto">@assumes</code>、<code dir="auto">@observes</code>、<code dir="auto">@complexity</code>、<code dir="auto">@trusted</code>。</li>
+</ul>
+<div class="sl-heading-wrapper level-h3"><h3 id="42-已退役历史注解映射表">4.2 已退役历史注解映射表</h3><a class="sl-anchor-link" href="#42-已退役历史注解映射表"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentcolor" d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 0 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 1 0-1.42-1.42Zm8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 0 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 1 0 1.42 1.42l3.88-3.89a4.49 4.49 0 0 0 0-6.33ZM8.83 15.17a1 1 0 0 0 1.1.22 1 1 0 0 0 .32-.22l4.92-4.92a1 1 0 0 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42Z"></path></svg></span><span class="sr-only">Section titled “4.2 已退役历史注解映射表”</span></a></div>
+<table>
+<thead>
+<tr>
+<th>旧注解</th>
+<th>触发诊断码</th>
+<th>v0.5.0 规范替代方案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="auto">@value</code></td>
+<td><code dir="auto">E0700</code></td>
+<td>直接删除（结构体与枚举默认即为纯值）</td>
+</tr>
+<tr>
+<td><code dir="auto">@context_value</code></td>
+<td><code dir="auto">E0702</code></td>
+<td>将能力句柄作为显式函数参数传递</td>
+</tr>
+<tr>
+<td><code dir="auto">@may_suspend</code></td>
+<td><code dir="auto">E0725</code></td>
+<td>直接删除（普通函数默认可挂起，反面使用 <code dir="auto">@no_suspend</code>）</td>
+</tr>
+<tr>
+<td><code dir="auto">@todo</code></td>
+<td><code dir="auto">E0801</code></td>
+<td>生产代码使用 <code dir="auto">std.todo("...")</code>；测试函数使用 <code dir="auto">@test("...", todo: "...")</code></td>
+</tr>
+<tr>
+<td><code dir="auto">@any_bit_pattern</code></td>
+<td><code dir="auto">E0946</code></td>
+<td><code dir="auto">@repr(.c)</code> 配合 <code dir="auto">@derive(BitwiseCopy, AnyBitPattern, NoPadding)</code></td>
+</tr>
+<tr>
+<td><code dir="auto">@unroll</code> / <code dir="auto">@simd</code> / <code dir="auto">@prefetch</code> / <code dir="auto">@multiversion</code></td>
+<td><code dir="auto">E0800</code></td>
+<td>已在当前编译器内核暂停</td>
+</tr>
+</tbody>
+</table></div> </div> <footer class="sl-flex astro-3yyafb3n"> <div class="meta sl-flex astro-3yyafb3n">   </div> <div class="pagination-links print:hidden astro-u2l5gyhi" dir="ltr"> <a href="/preview/zh-cn/docs/reference/01-syntax-operators/" rel="prev" class="astro-u2l5gyhi"> <svg aria-hidden="true" class="astro-u2l5gyhi astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;"><path d="M17 11H9.41l3.3-3.29a1.004 1.004 0 1 0-1.42-1.42l-5 5a1 1 0 0 0-.21.33 1 1 0 0 0 0 .76 1 1 0 0 0 .21.33l5 5a1.002 1.002 0 0 0 1.639-.325 1 1 0 0 0-.219-1.095L9.41 13H17a1 1 0 0 0 0-2Z"/></svg> <span class="astro-u2l5gyhi"> 上一页 <br class="astro-u2l5gyhi"> <span class="link-title astro-u2l5gyhi">01　词法、语法与操作符</span> </span> </a> <a href="/preview/zh-cn/docs/reference/03-diagnostics-lints/" rel="next" class="astro-u2l5gyhi"> <svg aria-hidden="true" class="astro-u2l5gyhi astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;"><path d="M17.92 11.62a1.001 1.001 0 0 0-.21-.33l-5-5a1.003 1.003 0 1 0-1.42 1.42l3.3 3.29H7a1 1 0 0 0 0 2h7.59l-3.3 3.29a1.002 1.002 0 0 0 .325 1.639 1 1 0 0 0 1.095-.219l5-5a1 1 0 0 0 .21-.33 1 1 0 0 0 0-.76Z"/></svg> <span class="astro-u2l5gyhi"> 下一页 <br class="astro-u2l5gyhi"> <span class="link-title astro-u2l5gyhi">03　诊断码与 Lint 索引</span> </span> </a> </div>   </footer>  </div> </div>   </main> </div> </div>  </div> </div>  </body></html>

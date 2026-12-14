@@ -1,7 +1,7 @@
 ---
 import Arrow from "../Arrow.astro"
 import CodeBlock from "../CodeBlock.astro"
-import {chapters,book,library} from '../book'
+import {chapters,book,bookParts,referenceDocs,guideDocs,library,libraryGroups,stdOverview} from '../book'
 import Diagram from '../Diagram.astro'
 import '../theme.css'
 export function getStaticPaths(){
@@ -16,48 +16,245 @@ const {tr,url,git,docs,nav,tour,index,posts,search}=data(zh)
 const chapter=chapters.find(c=>zh&&c.path===page)
 const Content=chapter?.source.Content
 const title=chapter?.title||index.find(i=>i[0]===page)![1]
-const hello='package hello_kova\n\n@io\npub fn main() -> i64 {\n    println("Hello, Kova!")\n    return 0\n}'
+const hello='package hello_kova\n\nfn main() {\n    println("Hello, Kova!")\n}'
 const example='import std.text.{starts_with}\n\nlet ok = starts_with("Kova", "Ko")'
 const goals=[
-['Agent-first','Give agents enough information to reason about a change locally.','让 Agent 用局部信息判断改动的影响。'],
-['Verifiable','Check more assumptions before the program runs.','在运行前检查更多假设。'],
-['Predictable latency','Keep pauses under control without a tracing garbage collector.','无需追踪式垃圾回收，减少运行时停顿。'],
-['Fast builds','Shorten the loop between an edit and the next diagnostic.','缩短代码修改到下一次诊断的时间。'],
-['Small footprint','Keep parallel builds economical on disk.','控制并行构建占用的磁盘空间。'],
-['Observable','Trace runtime behavior back to the code that caused it.','从运行轨迹定位到具体代码。']]
-const post=posts.find(p=>page==='blog/'+p[0])
+['Agent-first','Agent 优先','Built with AI agents as first-class developers—syntax, diagnostics, and tooling give enough local context for accurate changes.','把 AI Agent 视为第一开发者来设计语法、诊断与工具链，让局部信息足以支撑准确修改，减少无意义的上下文翻找。'],
+['System-native','原生系统性能','Compiles directly to native machine code with zero VM overhead, combining high-level clarity with hardware-level control.','直接编译为原生机器码，零运行时虚拟机开销，兼顾高层表达力与底层硬件控制力。'],
+['Predictable latency','可预测的延迟','No tracing garbage collector—explicit ownership and deterministic cleanup keep tail latency steady without sudden pauses.','无追踪式垃圾回收，内存与资源生命周期清晰可控，避免运行期突发的性能抖动与停顿。'],
+['Fast parallel builds','极速并行编译','Incremental compilation tuned for frequent edits and low CPU/memory overhead, letting one machine run more worktrees in parallel.','面向高频修改与多任务并行优化的增量编译架构，更低 CPU 与内存占用，同一台机器可同时跑起更多 worktree。'],
+['Low disk footprint','轻量磁盘开销','Shared build caches sharply reduce artifact size and disk writes—no tens-of-gigabytes target folders wearing down your SSD.','通过共享构建缓存大幅压缩产物体积与磁盘写入量，告别动辄几十 GB 的构建目录，保护你的 SSD 寿命。'],
+['Progressive verification','渐进式验证','From built-in tests and explicit effects to contracts and formal verification—tighten constraints incrementally without slowing down prototyping.','从内置测试、显式副作用到契约与形式化验证，按需逐级收紧代码约束，既不拖慢原型开发，也能守住核心系统的正确性。']]
+const post=posts.find(p=>page==='blog/'+p.slug)
+const otherPost=post?posts.find(p=>p.slug!==post.slug):undefined
 const std=page.startsWith('std')
-const code=std?(page.endsWith('starts-with')?'fn starts_with(s: String, prefix: String) -> bool':example):hello
-const headings=page==='docs'?[['start',tr('Where to start','从哪里开始')],['book',tr('The Kova Book','Kova 语言程序设计')]]:page==='docs/tour'?[['entry',tr('The entry point','程序入口')],['result',tr('Output','输出')]]:page==='std'?[['packages',tr('Modules','模块')]]:[['api',page==='std/text'?tr('Functions','函数'):tr('Example','示例')],['reference',tr('Reference','参考资料')]]
-const sidebar=zh?[
- {label:std?'标准库索引':'文档首页',link:std?'/std/':'/docs/'},
- ...(!std?[{label:'快速上手',link:'/docs/tour/'}]:[]),
- ...(std?[{label:'标准库',items:library}]:book).map(section=>({
-   label:section.label,items:section.items.map(c=>({label:c.label,link:'/'+c.path+'/'}))
+const tierLabel=(t:string)=>t==='tier1'?'Tier 1':t==='experimental'?'@experimental':'Restricted'
+const stdModules=library.filter(c=>c.slug!=='overview')
+const splitCode=(s:string)=>s.split(/`([^`]+)`/g).map((part,i)=>({text:part,code:i%2===1}))
+const tierCounts={
+ tier1:stdModules.filter(c=>c.tier==='tier1').length,
+ experimental:stdModules.filter(c=>c.tier==='experimental').length,
+ restricted:stdModules.filter(c=>c.tier==='restricted').length
+}
+const itemSig='pub fn starts_with(s: String, prefix: String) -> bool'
+const pageDescription=page==='docs'?tr('Three-tier Kova documentation: The Kova Book (18 chapters), Language Reference (5 specs), and Engineering Guides (5 guides).','三层架构的 Kova 文档体系：《Kova 程序设计》18 章正文、5 篇语言参考速查与 5 篇工程迁移指南。'):page==='std'?tr('Explicit, layered systems standard library with zero hidden allocations, affine ownership, and static effect proofs.','显式、分层、零隐藏开销的 Kova 系统标准库：仿射所有权、失败归还与静态效应证明。'):page==='docs/tour'?tr('Write and run your first Kova program in a few minutes.','几分钟内编写并运行你的第一个 Kova 程序。'):chapter?.description
+
+const headings=page==='docs'?[
+ {slug:'start',text:tr('Where to start','从哪里开始'),depth:2},
+ {slug:'book',text:tr('Tier 1 · The Kova Book','第一层 · 《Kova 程序设计》'),depth:2},
+ ...bookParts.map(s=>({slug:s.anchor,text:tr(s.en,s.label),depth:3})),
+ {slug:'reference',text:tr('Tier 2 · Language Reference','第二层 · 《语言参考与速查》'),depth:2},
+ {slug:'guides',text:tr('Tier 3 · Engineering & Migration Guides','第三层 · 《工程与迁移指南》'),depth:2}
+]:page==='docs/tour'?[
+ {slug:'entry',text:tr('The entry point','程序入口'),depth:2},
+ {slug:'result',text:tr('Output','输出'),depth:2}
+]:page==='std'?[
+ {slug:'overview-card',text:tr('Crate overview','标准库总览'),depth:2},
+ ...libraryGroups.map(g=>({slug:'cat-'+g.id,text:tr(g.en,g.label),depth:2}))
+]:!chapter&&std?[
+ {slug:'signature',text:tr('Signature','声明签名'),depth:2},
+ {slug:'params',text:page==='std/text'?tr('Functions','公开函数'):tr('Parameters & Returns','参数与返回值'),depth:2},
+ {slug:'example',text:tr('Example','代码范例'),depth:2},
+ {slug:'reference',text:tr('Reference','参考资料'),depth:2}
+]:undefined
+
+const sidebar=zh?(std?[
+ {label:'标准库索引',link:'/std/'},
+ ...(stdOverview?[{label:'标准库总览',link:'/'+stdOverview.path+'/'}]:[]),
+ ...libraryGroups.map(g=>({
+  label:g.label,items:g.items.map(c=>({label:c.label,link:'/'+c.path+'/'}))
  }))
-]:[{label:std?'Standard Library':'Kova Book',items:index.filter(([path])=>path.startsWith(std?'std':'docs')).map(([path,label])=>({label,link:'/'+path+'/'}))},{label:'Full reference (中文)',link:'https://kova-lang.org'+url(std?'std':'docs',true)}]
+]:[
+ {label:'文档首页',link:'/docs/'},
+ {label:'快速上手',link:'/docs/tour/'},
+ ...book.map(section=>({
+  label:section.label,items:section.items.map(c=>({label:c.label,link:'/'+c.path+'/'}))
+ }))
+]):[{label:std?'Standard Library':'Kova Book',items:index.filter(([path])=>path.startsWith(std?'std':'docs')).map(([path,label])=>({label,link:'/'+path+'/'}))},{label:'Full reference (中文)',link:'https://kova-lang.org'+url(std?'std':'docs',true)}]
 ---
-{std||page.startsWith('docs')?<StarlightPage {sidebar} headings={chapter?chapter.source.getHeadings():headings.map(([slug,text])=>({slug,text,depth:2}))} frontmatter={{title:page==='docs'?tr('Kova documentation','Kova 文档'):title}}>
-{Content&&<Content/>}
-{page==='docs'&&<>
-<p>{tr('Kova is an experimental systems programming language designed to help AI agents write verifiable software.','Kova 是一门实验性系统编程语言，旨在帮助 AI Agent 编写可验证的软件。')}</p>
-<h2 id="start">{tr('Where to start','从哪里开始')}</h2>
-{[[tr('Read your first program','阅读第一个程序'),tour,url('docs/tour')],[tr('Find a function','查找函数'),'Standard Library',url('std')],[tr('Understand design decisions','了解设计决策'),'Blog',url('blog')]].map(([q,n,h])=><a class="row" href={h}><span>{q}</span>{n} →</a>)}
-<h2 id="book">{tr('The Kova Book','Kova 语言程序设计')}</h2><p>{tr('All chapters are currently available in Simplified Chinese.','按章节浏览语言手册与附录。')}</p>
-{book.map(section=><section><h3>{section.label}</h3>{section.items.map(c=><a class="row" href={url(c.path,true)}>{c.title}</a>)}</section>)}</>}
-{page==='docs/tour'&&<>
-<p>{tr('Create a file named main.kova in the src directory of your project.','在项目的 src 目录中创建 main.kova 文件。')}</p><CodeBlock {zh} code={hello}/>
-<h2 id="entry">{tr('The entry point','程序入口')}</h2><p>{tr('Execution starts in','执行从这里开始')} <code>main</code>. {tr('The @io annotation marks the output operation. The function returns an integer exit code.','@io 标记了这里的输出操作。函数返回一个整数退出码。')}</p>
-<h2 id="result">{tr('Output','输出')}</h2><pre>Hello, Kova!</pre><a href={url('docs/getting-started/03-guided-tour',true)}>{tr('Continue the guided tour (中文)','继续阅读快速导览')} →</a></>}
-{page==='std'&&<><input id="filter" placeholder={tr('Filter modules…','筛选模块…')} aria-label={search}/><h2 id="packages">{tr('Modules','模块')}</h2>
-{!zh&&<p>Full module references are in Simplified Chinese.</p>}
-{library.map(c=><a class="row module" href={url(c.path,true)}><code>{c.label}</code><span>{c.title.slice(c.label.startsWith('std.')?c.label.length:0).replace(/^[ ·—：]+/,'')}</span></a>)}<p id="none" hidden>{tr('No matches','没有匹配项')}</p></>}
-{chapter?.path==='std/text'&&<a href={url('std/text/starts-with')}>starts_with →</a>}
-{!chapter&&std&&page!=='std'&&<>
-<p>{page==='std/text'?tr('Utilities for working with UTF-8 strings.','用于处理 UTF-8 字符串的工具。'):tr('Returns true when s begins with the given prefix.','当 s 以给定的 prefix 开头时返回 true。')}</p>
-<CodeBlock {zh} code={code}/><h2 id="api">{page==='std/text'?tr('Functions','函数'):tr('Example','示例')}</h2>
-{page==='std/text'?<a class="row" href={url('std/text/starts-with')}><code>starts_with</code> (String, String) → bool</a>:<CodeBlock {zh} code={example}/>}
-<h2 id="reference">{tr('Reference','参考资料')}</h2><a href={url('std/text',true)}>std.text · {tr('Full reference (中文)','完整参考')} →</a></>}
+{std||page.startsWith('docs')?<StarlightPage {sidebar} headings={chapter?chapter.source.getHeadings():headings} frontmatter={{title:page==='docs'?tr('Kova documentation','Kova 文档'):page==='std'?tr('Kova Standard Library','Kova 标准库'):title,description:pageDescription}}>
+{page==='docs'&&<div class="doc-hub not-content">
+<div class="doc-meta-strip">
+ <span>v0.5.0</span>
+ <span>{chapters.filter(c=>c.group==='book').length}{' '}{tr('Book Chapters','章正文')} · {referenceDocs.length}{' '}{tr('Specs','篇参考')} · {guideDocs.length}{' '}{tr('Guides','篇指南')}</span>
+ <span>{tr('Chinese & English Preview','中英双语预览')}</span>
+</div>
+
+<div class="sec-head" id="start"><small>// 01　{tr('Where to start','从哪里开始')}</small></div>
+<div class="doc-paths">
+ <a class="path-card" href={url('docs/tour')}>
+  <small><em>01</em> {tr('Quickstart','快速上手')}</small>
+  <strong>{tour}</strong>
+  <p>{tr('Write your first Kova program with a package declaration and fn main().','在一个文件里编写你的第一个 Kova 程序，了解包声明与 fn main() 入口。')}</p>
+  <span>{tr('Start tour','开始体验')} <Arrow/></span>
+ </a>
+ <a class="path-card" href={url('std')}>
+  <small><em>02</em> {tr('API Reference','标准库参考')}</small>
+  <strong>{tr('Standard Library','标准库 std')}</strong>
+  <p>{tr('Explore 36 std.* modules, ownership contracts and stability tiers.','浏览 36 个公开 std.* 模块、所有权契约与稳定分级。')}</p>
+  <span>{tr('Browse std','浏览标准库')} <Arrow/></span>
+ </a>
+ <a class="path-card" href={url('blog')}>
+  <small><em>03</em> {tr('Engineering Notes','工程笔记')}</small>
+  <strong>{tr('Blog & Design','博客与设计决策')}</strong>
+  <p>{tr('Read notes on failure-visible types and incremental build loops.','阅读关于显式失败契约与增量编译闭环的实践记录。')}</p>
+  <span>{tr('Read posts','阅读文章')} <Arrow/></span>
+ </a>
+</div>
+
+<div class="sec-head" id="book"><small>// 02　{tr('Tier 1 · The Kova Book','第一层 · 《Kova 程序设计》')}</small></div>
+<p class="book-sub">{tr('5 Parts, 18 progressive chapters from your first program to concurrent systems (Simplified Chinese).','5 篇 18 章渐进式正文，涵盖所有权、确定性清理、静态效应、无染色并发与底层系统（简体中文）。')}</p>
+<div class="book-grid">
+{bookParts.map((section,idx)=><section class="book-part" id={section.anchor}>
+ <div class="part-head">
+  <div><small>PART 0{idx+1}</small><h3>{tr(section.en,section.label.replace(/^第\s*\d+\s*篇\s*·\s*/,''))}</h3></div>
+  <span class="part-count">{section.items.length}{' '}{tr('chapters','章')}</span>
+ </div>
+ <div class="part-list">
+  {section.items.map(c=><a class="part-item" href={url(c.path,true)}>
+   <span class="chap-code">{c.code||'·'}</span>
+   <span class="chap-title">{c.title.replace(/^第\s*\d+\s*章[：:]\s*/,'')}</span>
+   <span class="chap-go">→</span>
+  </a>)}
+ </div>
+</section>)}
+</div>
+
+<div class="sec-head" id="reference"><small>// 03　{tr('Tier 2 & Tier 3 · Reference & Guides','第二、三层 · 语言参考与工程指南')}</small></div>
+<p class="book-sub">{tr('Quick-lookup specifications and practical engineering/migration guides (Simplified Chinese).','权威规范速查表与工程实践、语言迁移指南（简体中文）。')}</p>
+<div class="book-grid">
+ <section class="book-part">
+  <div class="part-head">
+   <div><small>TIER 02 · REFERENCE</small><h3>{tr('Language Reference','语言参考与速查')}</h3></div>
+   <span class="part-count">{referenceDocs.length}{' '}{tr('specs','篇')}</span>
+  </div>
+  <div class="part-list">
+   {referenceDocs.map(c=><a class="part-item" href={url(c.path,true)}>
+    <span class="chap-code">{c.code||'·'}</span>
+    <span class="chap-title">{c.title.replace(/^参考\s*\d+[：:]\s*/,'')}</span>
+    <span class="chap-go">→</span>
+   </a>)}
+  </div>
+ </section>
+ <section class="book-part" id="guides">
+  <div class="part-head">
+   <div><small>TIER 03 · GUIDES</small><h3>{tr('Engineering & Migration Guides','工程与迁移指南')}</h3></div>
+   <span class="part-count">{guideDocs.length}{' '}{tr('guides','篇')}</span>
+  </div>
+  <div class="part-list">
+   {guideDocs.map(c=><a class="part-item" href={url(c.path,true)}>
+    <span class="chap-code">{c.code||'·'}</span>
+    <span class="chap-title">{c.title.replace(/^指南\s*\d+[：:]\s*/,'')}</span>
+    <span class="chap-go">→</span>
+   </a>)}
+  </div>
+ </section>
+</div>
+</div>}
+
+{page==='docs/tour'&&<div class="doc-article">
+<p>{tr('Create a file named main.kova in the src directory of your project.','在项目的 src 目录中创建 main.kova 文件。')}</p>
+<CodeBlock {zh} code={hello}/>
+<h2 id="entry">{tr('The entry point','程序入口')}</h2>
+<p>{tr('Execution starts in','执行从')} <code>fn main()</code>{tr(' inside the declared package—no extra annotations, visibility modifiers, or return codes are needed for a minimal program.',' 开始——最小程序无需额外标注 @io、pub 或手动返回退出码。')}</p>
+<h2 id="result">{tr('Output','输出')}</h2>
+<pre>Hello, Kova!</pre>
+<a class="next-cta" href={url('docs/book/01-why-kova-and-first-program',true)}>{tr('Continue to Chapter 1 of The Kova Book (中文)','继续阅读第 1 章：为什么是 Kova 与第一个程序')} →</a>
+</div>}
+
+{chapter&&!std&&<div class="doc-article">
+<Content/>
+</div>}
+
+{page==='std'&&<div class="std-crate not-content">
+<div class="crate-bar">
+ <div class="crate-bar-left">
+  <span class="crate-sig">crate <strong>std</strong></span>
+  <span class="tier-badge tier-tier1">v0.5.0</span>
+  <span class="crate-stats">{tierCounts.tier1} Tier 1 · {tierCounts.experimental} @experimental · {tierCounts.restricted} Restricted</span>
+ </div>
+ <div class="crate-cli"><span>{tr('Lookup','查表')}</span><code>kova query std.collections.Vec.try_push --json</code></div>
+</div>
+
+{stdOverview&&<a class="std-overview-card" id="overview-card" href={url(stdOverview.path,true)}>
+ <div>
+  <small>// OVERVIEW</small>
+  <strong>{stdOverview.label} · {tr('Architecture, stability tiers & x.* boundaries','四层稳定边界、所有权契约与 x.* 扩展包边界')}</strong>
+ </div>
+ <span>{tr('Read overview','阅读总览')} <Arrow/></span>
+</a>}
+
+<div class="std-toolbar">
+ <div class="std-search-wrap">
+  <svg width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none"><circle cx="8" cy="8" r="5.8"/><path d="M12 12l6 6"/></svg>
+  <input id="filter" placeholder={tr('Filter modules or symbols (e.g. Vec, http, @experimental)…','筛选模块名、符号或关键字（如 Vec、http、utf-8）…')} aria-label={search}/>
+  <kbd>/</kbd>
+ </div>
+ <div class="std-filters" role="tablist" aria-label={tr('Stability filter','稳定级别筛选')}>
+  <button type="button" class="active" data-tier="all">{tr('All','全部')} (<span id="std-count">{stdModules.length}</span>)</button>
+  <button type="button" data-tier="tier1">Tier 1</button>
+  <button type="button" data-tier="experimental">@experimental</button>
+  <button type="button" data-tier="restricted">Restricted</button>
+ </div>
+</div>
+
+{libraryGroups.map((g,gi)=><section class="std-group" id={'cat-'+g.id}>
+ <div class="std-group-head">
+  <h2><em>0{gi+1}</em> {tr(g.en,g.label)}</h2>
+  <span><span class="std-group-count">{g.items.length}</span>{' '}{tr('modules','个模块')}</span>
+ </div>
+ <div class="std-table">
+  {g.items.map(c=><a class="std-mod" data-tier={c.tier} data-symbols={c.symbols.join(' ')} href={url(c.path,true)}>
+   <div class="std-mod-id">
+    <div class="std-mod-name">
+     <code>{c.label}</code>
+     <span class={'tier-badge tier-'+c.tier}>{tierLabel(c.tier)}</span>
+    </div>
+    <div class="std-mod-syms">{c.symbols.join(' · ')}</div>
+   </div>
+   <div class="std-mod-desc">
+    <span>{c.summary||c.description}</span>
+    <span class="std-mod-arrow">→</span>
+   </div>
+  </a>)}
+ </div>
+</section>)}
+<p id="none" hidden>{tr('No matching modules found.','没有匹配的模块或符号。')}</p>
+</div>}
+
+{chapter&&std&&<div class="std-module">
+<Content/>
+{chapter.path==='std/text'&&<div class="mod-subitems not-content">
+ <h3>{tr('Item Reference Preview','符号详情页预览')}</h3>
+ <a class="std-mod" href={url('std/text/starts-with')}>
+  <div class="std-mod-id"><div class="std-mod-name"><code>fn starts_with</code><span class="tier-badge tier-tier1">@pure</span></div></div>
+  <div class="std-mod-desc"><span>starts_with(s: String, prefix: String) -> bool</span><span class="std-mod-arrow">→</span></div>
+ </a>
+</div>}
+</div>}
+
+{!chapter&&std&&page!=='std'&&<div class="std-module std-item">
+<h2 id="signature">{tr('Signature','声明签名')}</h2>
+<div class="rustdoc-decl"><CodeBlock {zh} code={page==='std/text'?example:itemSig}/></div>
+
+<h2 id="params">{page==='std/text'?tr('Functions','公开函数'):tr('Parameters & Returns','参数与返回值')}</h2>
+{page==='std/text'?<div class="std-table not-content">
+ <a class="std-mod" href={url('std/text/starts-with')}>
+  <div class="std-mod-id"><div class="std-mod-name"><code>fn starts_with</code><span class="tier-badge tier-tier1">@pure</span></div></div>
+  <div class="std-mod-desc"><span>(s: String, prefix: String) -> bool</span><span class="std-mod-arrow">→</span></div>
+ </a>
+</div>:<div class="tsdoc-spec not-content">
+ <div class="tsdoc-row"><code>s: String</code><span>{tr('The source UTF-8 string slice to inspect.','待检查的源 UTF-8 字符串视图。')}</span></div>
+ <div class="tsdoc-row"><code>prefix: String</code><span>{tr('The prefix bytes to match at the start of s.','用于从起始位置匹配的字节前缀。')}</span></div>
+ <div class="tsdoc-row tsdoc-ret"><code>→ bool</code><span>{tr('Returns true if s starts with prefix; empty prefix always returns true.','若 s 以 prefix 开头则返回 true；空前缀恒返回 true。')}</span></div>
+</div>}
+
+<h2 id="example">{tr('Example','代码范例')}</h2>
+<CodeBlock {zh} code={example}/>
+
+<h2 id="reference">{tr('Reference','参考资料')}</h2>
+<a class="next-cta" href={url('std/text',true)}>std.text · {tr('Full reference (中文)','查看完整模块参考')} →</a>
+</div>}
 </StarlightPage>:<html lang={zh?'zh-CN':'en'}>
 <head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -77,14 +274,65 @@ const sidebar=zh?[
 </div></section>
 </>}
 {!page?<section class="wrap split block">
-<div><small>// 01　{tour}</small><h2>{tr('Your first Kova program','第一个 Kova 程序')}</h2><p>{tr('Start with a single file. Explore the entry point, the I/O annotation and the return value.','从一个文件开始，了解程序入口、I/O 注解和返回值。')}</p><a href={url('docs/tour')}>{tr('Read the guide','阅读指南')} →</a></div>
+<div><small>// 01　{tour}</small><h2>{tr('Your first Kova program','第一个 Kova 程序')}</h2><p>{tr('Start with a single file. Declare a package, write fn main(), and run it immediately.','从一个文件开始，声明包名、编写 fn main() 入口并立即运行。')}</p><a href={url('docs/tour')}>{tr('Read the guide','阅读指南')} →</a></div>
 <CodeBlock {zh} code={hello}/></section>:null}
-{!page&&<section class="wrap block"><small>// 02　{tr('Design goals','设计目标')}</small><div class="grid">{goals.map(([name,en,cn],i)=><div><h3><em>0{i+1}</em> {name}</h3><p>{tr(en,cn)}</p></div>)}</div>
+{!page&&<section class="wrap block"><small>// 02　{tr('Design goals','设计目标')}</small><div class="grid">{goals.map(([enName,cnName,en,cn],i)=><div><h3><em>0{i+1}</em> {tr(enName,cnName)}</h3><p>{tr(en,cn)}</p></div>)}</div>
 <div class="explore">{nav.map(([path,name])=><a href={url(path)}>{name}<Arrow/></a>)}</div></section>}
-{page==='blog'&&<article class="blog"><h1>{title}</h1><p>{tr('Language design, engineering notes and experiments from Kova.','Kova 的语言设计、工程实践与实验记录。')}</p>
-<div class="tabs">{[tr('All','全部'),...posts.map(p=>p[1])].map((n,i)=><button class:list={{active:!i}}>{n}</button>)}</div>
-{posts.map(([slug,kind,name,desc])=><a class="post" href={url('blog/'+slug)}><small>{kind}　/　{tr('Sample post','示例文章')}</small><h3>{name}</h3><p>{desc}</p></a>)}</article>}
-{post&&<article class="blog"><a href={url('blog')}>← {tr('All posts','全部文章')}</a><h1>{post[2]}</h1><small>{post[1]}　/　{tr('Sample post','示例文章')}</small><p>{post[4]}</p><h2>{post[5]}</h2><p>{post[6]}</p></article>}
+
+{page==='blog'&&<>
+<section class="blog-hero">
+ <div class="wrap blog-hero-inner">
+  <div>
+   <small class="tag"><i></i>// {tr('Engineering notes','工程笔记')}</small>
+   <h1>{title}</h1>
+   <p>{tr('Language design, compiler engineering notes and experiments from Kova.','记录 Kova 的语言设计取舍、编译器工程实践与实验测量。')}</p>
+  </div>
+  <div class="tabs">{[tr('All','全部'),...posts.map(p=>p.kind)].map((n,i)=><button class:list={{active:!i}}>{n}</button>)}</div>
+ </div>
+</section>
+<section class="wrap blog-list">
+ {posts.map(p=><a class="post-row" href={url('blog/'+p.slug)}>
+  <div class="post-meta">
+   <em>{p.index}</em>
+   <span>{p.kind}</span>
+   <small>{p.meta}</small>
+  </div>
+  <div class="post-body">
+   <h2>{p.title}</h2>
+   <p>{p.summary}</p>
+   <span class="post-read">{tr('Read note','阅读全文')} <Arrow/></span>
+  </div>
+ </a>)}
+</section>
+</>}
+
+{post&&<article class="wrap post-layout">
+<aside class="post-rail">
+ <a class="back-link" href={url('blog')}>← {tr('All posts','全部文章')}</a>
+ <div class="rail-meta">
+  <div><small>// {tr('Index','编号')}</small><span>{post.index}</span></div>
+  <div><small>// {tr('Topic','分类')}</small><span>{post.kind}</span></div>
+  <div><small>// {tr('Reading','阅读')}</small><span>{post.meta}</span></div>
+ </div>
+</aside>
+<div class="post-prose">
+ <small class="tag"><i></i>{post.kind}　/　{tr('Engineering note','工程笔记')}</small>
+ <h1>{post.title}</h1>
+ <p class="post-lead">{post.summary}</p>
+ <div class="prose-rule"></div>
+ <p>{splitCode(post.lead).map(seg=>seg.code?<code>{seg.text}</code>:seg.text)}</p>
+ <div class="code-caption"><small>{post.beforeLabel}</small></div>
+ <CodeBlock {zh} code={post.beforeCode}/>
+ <h2>{post.heading}</h2>
+ <p>{splitCode(post.body).map(seg=>seg.code?<code>{seg.text}</code>:seg.text)}</p>
+ <div class="code-caption"><small>{post.afterLabel}</small></div>
+ <CodeBlock {zh} code={post.afterCode}/>
+ {otherPost&&<a class="post-next" href={url('blog/'+otherPost.slug)}>
+  <small>{tr('Next note','下一篇')}</small>
+  <strong>{otherPost.index} · {otherPost.title} →</strong>
+ </a>}
+</div>
+</article>}
 </main>
 <footer class="wrap"><small>Kova　/　Design preview</small><a href={git}>GitHub →</a></footer>
 </body></html>}

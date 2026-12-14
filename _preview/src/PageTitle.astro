@@ -1,0 +1,32 @@
+---
+import {chapters,book,libraryGroups} from './book'
+import {data} from './data'
+
+const title=Astro.locals.starlightRoute.entry.data.title
+const desc=Astro.locals.starlightRoute.entry.data.description
+const rawPath=Astro.url.pathname.replace(/^\/preview\//,'').replace(/\/$/,'')
+const zh=rawPath==='zh-cn'||rawPath.startsWith('zh-cn/')
+const page=rawPath.replace(/^zh-cn\/?/,'')
+const {tr,url,tour}=data(zh)
+const std=page==='std'||page.startsWith('std/')
+const chapter=chapters.find(c=>zh&&c.path===page)
+const chapterGroup=chapter&&!std?book.find(s=>s.key===chapter.partKey):undefined
+const stdCat=chapter&&std?libraryGroups.find(g=>g.id===chapter.cat):undefined
+const tierLabel=(t:string)=>t==='tier1'?'Tier 1':t==='experimental'?'@experimental':'Restricted'
+---
+<div class="page-head not-content">
+ <div class="page-head-top">
+  {page==='docs'&&<div class="head-crumb"><span class="head-dot"></span><span>// DOCS · {tr('BOOK · REFERENCE · GUIDES','程序设计 · 语言参考 · 工程指南')}</span></div>}
+  {page==='docs/tour'&&<div class="head-crumb"><a href={url('docs')}>{tr('Docs','文档')}</a><span>/</span><span>{tour}</span></div>}
+  {chapter&&!std&&<div class="head-crumb"><a href={url('docs')}>{tr('Docs','文档')}</a>{chapter.group==='book'&&<><span>/</span><a href={url('docs')+'#book'}>{tr('The Book','Kova 程序设计')}</a></>}{chapterGroup&&<><span>/</span><a href={url('docs')+'#'+chapterGroup.anchor}>{chapterGroup.label}</a></>}{chapter.code&&<><span>/</span><span class="crumb-code">{chapter.code}</span></>}</div>}
+  {page==='std'&&<div class="head-crumb"><span class="head-dot"></span><span>// STD · {tr('STANDARD LIBRARY REFERENCE','标准库参考')}</span></div>}
+  {chapter&&std&&<div class="head-crumb"><a href={url('std')}>std</a><span>::</span>{stdCat&&<><a href={url('std')+'#cat-'+stdCat.id}>{stdCat.label}</a><span>::</span></>}<strong>{chapter.label.replace(/^std\./,'')}</strong><span class={'tier-badge tier-'+chapter.tier}>{tierLabel(chapter.tier)}</span></div>}
+  {!chapter&&std&&page!=='std'&&<div class="head-crumb"><a href={url('std')}>std</a><span>::</span>{page==='std/text/starts-with'?<><a href={url('std/text')}>text</a><span>::</span><strong>starts_with</strong></>:<strong>text</strong>}<span class="tier-badge tier-tier1">{page==='std/text/starts-with'?'fn · @pure':'Module · Tier 1'}</span></div>}
+
+  {chapter&&std&&<code class="mod-query">kova query {chapter.label.startsWith('std.')?chapter.label:'std'} --json</code>}
+  {!chapter&&std&&page!=='std'&&<code class="mod-query">kova query {page==='std/text/starts-with'?'std.text.starts_with':'std.text'} --json</code>}
+ </div>
+
+ <h1 id="_top">{title}</h1>
+ {desc&&<p class="page-lead">{desc}</p>}
+</div>

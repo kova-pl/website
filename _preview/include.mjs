@@ -3,7 +3,7 @@ import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 
-const revision=process.env.DOCS_REF || 'fc5a92232cab870f9a46fea12a8213575ad30ec5'
+const revision=process.env.DOCS_REF || (process.env.DOCS_DIR ? 'HEAD' : 'aabfcf120261a30f379fe7fff05e1c07b42822b96c128304b9d767bc99b66b6f')
 const work=mkdtempSync(join(tmpdir(),'kova-book-'))
 try {
   const repo=process.env.DOCS_DIR || work
